@@ -1,0 +1,26 @@
+{
+    "name": "tiny-bot",
+    "version": "0.1.0",
+    "description": "Competition line-following blocks for the Yahboom Tiny:bit robot car: smooth steering with the two built-in line sensors, cross lines, corners, T-junctions and missions.",
+    "license": "MIT",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "README.md",
+        "enums.ts",
+        "motor.ts",
+        "sensor.ts",
+        "follower.ts",
+        "main.ts",
+        "_locales/th/tiny-bot-strings.json",
+        "_locales/th/tiny-bot-jsdoc-strings.json"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "supportedTargets": [
+        "microbit"
+    ],
+    "public": true
+}
