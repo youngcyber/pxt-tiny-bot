@@ -11,6 +11,8 @@ input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
 })
 input.onButtonPressed(Button.A, function () {
+    // Time for the finger to leave the button
+    basic.pause(500)
     tinyBot.learnWhite()
     if (!(tinyBot.whiteLearned())) {
         basic.showIcon(IconNames.No)
