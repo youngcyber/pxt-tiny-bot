@@ -1,9 +1,9 @@
 // Logic checks of the extension on a simulated Tiny:bit.
 const test = require("node:test"), assert = require("node:assert")
 const { Robot: Sim, line } = require("./robot")
-/** A robot whose start power has been set, as example 01 teaches. */
+/** A robot whose start power and top speed have been set, as examples 01 and 02 teach. */
 class Robot extends Sim {
-    constructor(o) { super(o); this.bot.setStartPower(Math.round(this.friction * 100)) }
+    constructor(o) { super(o); this.bot.setStartPower(Math.round(this.friction * 100)); this.bot.setTopSpeed(this.topSpeed) }
 }
 
 test("start power rescales percent so 1% already moves", () => {
@@ -13,6 +13,13 @@ test("start power rescales percent so 1% already moves", () => {
     assert.equal(c.percentToPwm(100, 20), 255)
     assert.equal(c.percentToPwm(-100, 20), -255)
     assert.equal(c.percentToPwm(50, 0), 127)
+})
+
+test("without any setup the defaults are start power 22, top speed 2000 and the careful settings", () => {
+    const c = new Sim().core
+    assert.equal(c.startPower, 22)
+    // the careful settings are made for 1000 mm/s: 20 to 24, and a turn speed of 20
+    assert.deepEqual([c.speedMin, c.speedMax, c.turnSpeed], [10, 12, 10])
 })
 
 test("drive writes the Tiny:bit motor register", () => {

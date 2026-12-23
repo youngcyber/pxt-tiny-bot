@@ -16,12 +16,13 @@ function variant() {
         blackLevel: rnd(0, 1) < 0.5 ? 0 : 1,
     }
 }
+/** Puts the robot's own start power and top speed into an example, as the student does. */
+const mine = r => t => t.replace("setStartPower(22)", `setStartPower(${Math.round(r.friction * 100)})`)
+    .replace("setTopSpeed(2000)", `setTopSpeed(${Math.round(r.topSpeed / 50) * 50})`)
 function race(opt) {
     const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1], limitMs: 70000, ...opt })
     // the student has measured the start power and the top speed with examples 01 and 02
-    const power = Math.round(r.friction * 100), top = Math.round(r.topSpeed / 50) * 50
-    r.example("06-competition.ts", [[100, "A"]], t => t.replace("setStartPower(12)", `setStartPower(${power})`)
-        .replace("setTopSpeed(1000)", `setTopSpeed(${top})`))
+    r.example("06-competition.ts", [[100, "A"]], t => mine(r)(t))
     return { r, ...field.judge(r.path, 100) }
 }
 
@@ -50,7 +51,7 @@ test("most of 60 different robots finish with full points", () => {
 function practice(file, at, heading, edit = t => t) {
     const [x, y] = field.P(...at)
     const r = new Robot({ track: field.track, x, y, heading, limitMs: 70000 })
-    r.example(file, [[100, "A"]], edit)
+    r.example(file, [[100, "A"]], t => edit(mine(r)(t)))
     return r
 }
 
@@ -75,7 +76,7 @@ test("corner practice drives from the cross lines to the finish", () => {
 test("corner practice shows the number of the turn that was not found", () => {
     // a long straight line: the first corner never comes
     const r = new Robot({ track: [line(0, 0, 5000, 0)], limitMs: 70000 })
-    r.example("08-corner-practice.ts", [[100, "A"]])
+    r.example("08-corner-practice.ts", [[100, "A"]], mine(r))
     assert.deepEqual(r.shown, [1])
     assert.ok(r.stopped)
 })

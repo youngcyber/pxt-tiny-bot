@@ -35,6 +35,14 @@ extension นี้จึงใช้วิธีอื่น:
 
 บล็อกมีทั้งภาษาอังกฤษและภาษาไทย (ตามภาษาของ MakeCode)
 
+## ค่าเริ่มต้น
+
+ส่วนขยายและทุกตัวอย่างใช้ **start power 22** และ **top speed 2000 mm/s** จนกว่าจะตั้งค่าเอง
+start power 22 มาจากการลองกับรถจริงหนึ่งคัน ส่วน top speed 2000 เป็นค่าประมาณ ยังไม่ได้วัด
+ในรถจำลอง ค่าคู่นี้ได้คะแนนเต็ม 23–33 คันจาก 40 เมื่อความเร็วจริงของรถอยู่ระหว่าง 1500–3000 mm/s
+และ 16 คันจาก 40 เมื่อรถช้ากว่านั้น ค่าที่วัดเองตามขั้นตอนด้านล่างให้ผลดีกว่า
+ก่อนใช้บล็อก `use ... settings` รถใช้ชุดค่า careful
+
 ## ขั้นตอนก่อนลงสนาม (สำคัญมาก)
 
 ทำตามลำดับ ใช้ไฟล์ในโฟลเดอร์ `examples/`
@@ -64,8 +72,8 @@ extension นี้จึงใช้วิธีอื่น:
 ## โปรแกรมสนามแข่งขัน
 
 ```blocks
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 input.onButtonPressed(Button.A, function () {
     tinyBot.learnWhite()
     tinyBot.startMission(60)

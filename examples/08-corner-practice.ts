@@ -14,8 +14,8 @@ let firstTurn = 1
 let lastTurn = 6
 let step = 0
 let ok = false
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()

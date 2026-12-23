@@ -5,8 +5,8 @@
 //
 // Track: S-curves, three thin cross lines, a dashed line, then corners
 // left, right, left, a T-junction (left), corners right, left, and the finish.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
 })

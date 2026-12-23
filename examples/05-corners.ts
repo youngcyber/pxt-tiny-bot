@@ -3,8 +3,8 @@
 // B: turn left into a side line of a line that goes on (T-junction).
 // Change the start power and the top speed to the numbers found with
 // examples 01 and 02.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.A, function () {
     tinyBot.reset()

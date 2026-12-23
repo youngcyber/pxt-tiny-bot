@@ -43,8 +43,8 @@ namespace tinyCore {
     export let trim = 0
     /** Percent per second; 0 = off. */
     export let accelLimit = 0
-    /** Weakest power in % that turns the wheels. */
-    export let startPower = 0
+    /** Weakest power in % that turns the wheels. The default is a guess for a Tiny:bit; measure it with example 01. */
+    export let startPower = 22
     /** Last commanded percent of each wheel, before trim. */
     export let leftPercent = 0
     export let rightPercent = 0

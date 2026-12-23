@@ -21,7 +21,7 @@ namespace tinyBot {
     /**
      * The weakest power that still moves the robot. With it, speed 1 is the
      * slowest real movement and all speeds mean the same on every robot.
-     * @param percent weakest power that turns the wheels, eg: 12
+     * @param percent weakest power that turns the wheels, eg: 22
      */
     //% blockId=tinybot_set_start_power block="set start power %percent \\%"
     //% percent.min=0 percent.max=60
@@ -33,7 +33,7 @@ namespace tinyBot {
     /**
      * The robot's speed at full power, measured with example 02. The
      * ready-made settings then run at the speeds they were made for.
-     * @param mm speed at 100 in millimetres per second, eg: 1000
+     * @param mm speed at 100 in millimetres per second, eg: 2000
      */
     //% blockId=tinybot_set_top_speed block="set top speed %mm mm/s"
     //% mm.min=300 mm.max=3000
@@ -198,7 +198,9 @@ namespace tinyBot {
 
     // The ready-made speeds were found for a robot that does 1000 mm/s at
     // full power. For another robot they are scaled to give the same mm/s.
-    let scale = 1
+    // Until "set top speed" is used, the robot is taken to do 2000 mm/s: a
+    // guess for a Tiny:bit, whose real speed has not been measured.
+    let scale = 0.5
     let current = -1
 
     function apply(pulse: number, hold: number, gain: number, outer: number, inner: number,
@@ -442,4 +444,8 @@ namespace tinyBot {
     export function loopTime(): number {
         return Math.round(tinyCore.loopAvgMs * 10) / 10
     }
+
+    // Before any "use settings" block: the careful settings, at the default top speed.
+    tinyCore.setTurnSpeed(20 * scale)
+    useProfile(Profile.Careful)
 }

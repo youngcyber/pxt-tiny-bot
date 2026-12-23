@@ -134,8 +134,8 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div class="mine">
 <h2>ค่าของรถคันนี้</h2>
 <div class="fields">
-<label for="cfg-power">กำลังเริ่มหมุน (ขั้นที่ 1)<input type="number" id="cfg-power" min="0" max="60" step="1" inputmode="numeric" placeholder="12"></label>
-<label for="cfg-top">ความเร็วสูงสุด มม./วินาที (ขั้นที่ 2)<input type="number" id="cfg-top" min="300" max="3000" step="50" inputmode="numeric" placeholder="1000"></label>
+<label for="cfg-power">กำลังเริ่มหมุน (ขั้นที่ 1)<input type="number" id="cfg-power" min="0" max="60" step="1" inputmode="numeric" placeholder="22"></label>
+<label for="cfg-top">ความเร็วสูงสุด มม./วินาที (ขั้นที่ 2)<input type="number" id="cfg-top" min="300" max="3000" step="50" inputmode="numeric" placeholder="2000"></label>
 </div>
 <p class="hint" id="cfg-status" role="status"></p>
 </div>
@@ -152,6 +152,7 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <li>เพิ่มส่วนขยาย <b>Tiny Bot</b> ใน MakeCode ตามวิธีใน README ของโปรเจกต์ ไม่ต้องติดตั้ง Tiny-bitLib ของ Yahboom คู่กัน</li>
 <li>ชาร์จแบตเตอรี่ให้เต็มก่อนวัดค่าในขั้นที่ 1 และ 2 ค่าทั้งสองอาจเปลี่ยนเมื่อแบตเตอรี่อ่อนหรือเปลี่ยนผิวพื้น ให้วัดซ้ำเมื่อรถเริ่มวิ่งต่างจากเดิม</li>
 <li>ทำสนามซ้อมด้วยเส้นดำกว้าง <b>18 มม.</b> และเส้นตัดกว้าง <b>5 มม.</b> บนพื้นขาว ให้ผิวใกล้เคียงสนามไวนิลที่สุด</li>
+<li>โค้ดตัวอย่างและส่วนขยายใช้ค่าเริ่มต้น <b>กำลังเริ่มหมุน 22</b> และ <b>ความเร็วสูงสุด 2000</b> ซึ่งเป็นค่าประมาณสำหรับ Tiny:bit คันนี้ ในตัวจำลอง ค่าคู่นี้ได้คะแนนเต็ม 23–33 คันจาก 40 เมื่อความเร็วจริงของรถอยู่ระหว่าง 1500 ถึง 3000 มม./วินาที และ 16 คันเมื่อรถช้ากว่านั้น ค่าที่วัดเองในขั้นที่ 1 และ 2 ให้ผลดีกว่า</li>
 <li>แต่ละขั้น: ใส่ค่าของรถในช่องด้านบน กด <b>คัดลอก</b> ที่โค้ดตัวอย่าง วางทับทั้งหมดในโหมด JavaScript ของ MakeCode แล้วกด Download</li>
 <li>ตั้งแต่ขั้นที่ 3: <b>ก่อนกด A ต้องวางรถให้เส้นอยู่ระหว่างเซนเซอร์สองตัว</b> เพราะรถเรียนรู้สีของพื้นขาวตอนกดปุ่ม ถ้าเซนเซอร์ตัวใดอยู่บนเส้น รถจะจำผิดหรือขึ้น ✗</li>
 </ol>
@@ -169,6 +170,8 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 // B: one step less.
 // The start power is the first number at which the robot really rolls.
 // If a wheel turns backwards, use "set motor direction" in your programs.
+// Start power 0: the numbers on the screen are then the real motor power.
+tinyBot.setStartPower(0)
 let power = 0
 input.onButtonPressed(Button.A, function () {
     power += 2
@@ -181,7 +184,7 @@ input.onButtonPressed(Button.B, function () {
 })
 basic.showNumber(power)</code></pre></details>
 <h3>วิธีทดสอบ</h3>
-<ol><li>วางรถบนพื้น กด <b>A</b> ทีละครั้ง จอขึ้นเลขกำลัง (เพิ่มครั้งละ 2) แล้วรถพยายามเดินหน้าครึ่งวินาที</li><li>จดเลข<b>แรก</b>ที่รถเคลื่อนที่ไปข้างหน้าจริง ไม่นับตอนที่มอเตอร์มีแค่เสียงหรือล้อสั่น</li><li>กด <b>B</b> เพื่อลดเลขลง แล้วทำซ้ำอีก 2 รอบ ให้ได้เลขเดิม</li><li>ใส่เลขนี้ในช่อง <b>กำลังเริ่มหมุน</b> ด้านบนของหน้านี้</li></ol>
+<ol><li>โปรแกรมนี้ตั้งกำลังเริ่มหมุนเป็น 0 ไว้ เลขบนจอจึงเป็นกำลังจริงของมอเตอร์</li><li>วางรถบนพื้น กด <b>A</b> ทีละครั้ง จอขึ้นเลขกำลัง (เพิ่มครั้งละ 2) แล้วรถพยายามเดินหน้าครึ่งวินาที</li><li>จดเลข<b>แรก</b>ที่รถเคลื่อนที่ไปข้างหน้าจริง ไม่นับตอนที่มอเตอร์มีแค่เสียงหรือล้อสั่น</li><li>กด <b>B</b> เพื่อลดเลขลง แล้วทำซ้ำอีก 2 รอบ ให้ได้เลขเดิม</li><li>ใส่เลขนี้ในช่อง <b>กำลังเริ่มหมุน</b> ด้านบนของหน้านี้</li></ol>
 <h3>ผ่านเมื่อ</h3>
 <ul class="pass"><li>ล้อซ้ายและล้อขวาหมุนไป<b>ข้างหน้า</b>ทั้งคู่</li><li>ทำ 3 รอบแล้วได้เลขเดียวกัน หรือต่างกันไม่เกิน 2</li><li>รถเดินหน้าเกือบตรง</li></ul>
 <h3>ถ้าไม่ผ่าน</h3>
@@ -207,7 +210,7 @@ basic.showNumber(power)</code></pre></details>
 // at speed 30 for two seconds. Measure how far it went, in millimetres.
 //   top speed (mm/s) = distance x 1.7
 // Use that number in "set top speed" in your programs.
-tinyBot.setStartPower(12)
+tinyBot.setStartPower(22)
 input.onButtonPressed(Button.A, function () {
     tinyBot.driveFor(30, 30, 2000)
 })</code></pre></details>
@@ -282,8 +285,8 @@ basic.forever(function () {
 <details class="code"><summary>โค้ดตัวอย่าง 4 <button type="button" class="copy" data-copy="code-04">คัดลอก</button></summary><pre id="code-04"><code>// Follow a line. A: start, B: stop.
 // Change the start power and the top speed to the numbers found with
 // examples 01 and 02.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.useProfile(tinyBot.Profile.Careful)
 let running = false
 input.onButtonPressed(Button.A, function () {
@@ -329,8 +332,8 @@ basic.forever(function () {
 // Change the start power and the top speed to the numbers found with
 // examples 01 and 02. Robot leaves the line in a curve: raise the top speed
 // number by 200. The robot then drives slower.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
@@ -363,7 +366,7 @@ input.onButtonPressed(Button.A, function () {
 <h3>ถ้าไม่ผ่าน</h3>
 <div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>หลุดออกด้านนอกของโค้ง</td><td>รถเร็วกว่าเลขที่ใส่ไว้ เพิ่มเลขความเร็วสูงสุดทีละ 200 จนผ่าน 5 รอบ</td></tr><tr><td>เพิ่มเลขแล้วยังหลุดที่โค้งเดิม</td><td>เพิ่มบล็อก <code>set sharp turn</code> ต่อจาก <code>use curves settings</code> โดยให้ inner ติดลบมากขึ้น เช่น outer 40 inner -25</td></tr><tr><td>ตัดเข้าด้านในของโค้ง หรือส่ายแรงในโค้ง</td><td>ลดค่า gentle ใน <code>set steering</code> หรือเพิ่มเลขความเร็วสูงสุด</td></tr><tr><td>หยุดก่อนถึงเส้นตัด</td><td>รถเห็นดำสองข้างพร้อมกันในโค้ง ให้วิ่งช้าลง และเช็คว่าเส้นกว้างไม่เกิน 18 มม.</td></tr><tr><td>วิ่งเลยเส้นตัด ไม่หยุด</td><td>เส้นตัดต้องตั้งฉากกับเส้นหลักและยาวพอให้เซนเซอร์สองตัวทับพร้อมกัน ถ้ายังเลย ให้วิ่งช้าลง</td></tr><tr><td>ขึ้น ✗</td><td>กด A ตอนเซนเซอร์อยู่บนเส้น หรือเกินเวลา 20 วินาที</td></tr></tbody></table></div>
 
-<p class="note">ในตัวจำลอง รถที่ตั้งกำลังเริ่มหมุน 22 และปล่อยความเร็วสูงสุดไว้ที่ 1000: ถ้าความเร็วจริงคือ 2500 มม./วินาที รถหลุดที่โค้ง S ถ้าเป็น 1600–2000 รถผ่านโค้ง S แต่พลาดช่วงหลัง เมื่อใส่ความเร็วสูงสุดตามจริง ได้ 100 คะแนนทุกกรณี</p>
+<p class="note">ในตัวจำลอง รถที่ตั้งกำลังเริ่มหมุน 22 และตั้งความเร็วสูงสุดไว้เพียง 1000: ถ้าความเร็วจริงคือ 2500 มม./วินาที รถหลุดที่โค้ง S ถ้าเป็น 1600–2000 รถผ่านโค้ง S แต่พลาดช่วงหลัง เมื่อใส่ความเร็วสูงสุดตามจริง ได้ 100 คะแนนทุกกรณี</p>
 <div class="result">
 <label for="s05-r">ผลการทดสอบ</label>
 <select id="s05-r" data-step="5"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
@@ -383,8 +386,8 @@ input.onButtonPressed(Button.A, function () {
 // B: turn left into a side line of a line that goes on (T-junction).
 // Change the start power and the top speed to the numbers found with
 // examples 01 and 02.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.A, function () {
     tinyBot.reset()
@@ -439,8 +442,8 @@ input.onButtonPressed(Button.B, function () {
 // B: turn left into a side line of a line that goes on (T-junction).
 // Change the start power and the top speed to the numbers found with
 // examples 01 and 02.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.A, function () {
     tinyBot.reset()
@@ -506,8 +509,8 @@ let firstTurn = 1
 let lastTurn = 6
 let step = 0
 let ok = false
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
@@ -614,8 +617,8 @@ input.onButtonPressed(Button.A, function () {
 //
 // Track: S-curves, three thin cross lines, a dashed line, then corners
 // left, right, left, a T-junction (left), corners right, left, and the finish.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
 })
@@ -737,7 +740,7 @@ input.onButtonPressed(Button.A, function () {
   var power = document.getElementById("cfg-power"), top = document.getElementById("cfg-top")
   var fields = results.concat([power, top])
   var label = { pass: "ผ่าน", fail: "ไม่ผ่าน", "": "ยังไม่ทดสอบ" }
-  // every code sample as written, with the placeholder numbers 12 and 1000
+  // every code sample as written, with the default numbers 22 and 2000
   var samples = []
   document.querySelectorAll(".code pre code").forEach(function (c) { samples.push([c, c.textContent]) })
 
@@ -763,15 +766,15 @@ input.onButtonPressed(Button.A, function () {
     var p = valid(power), t = valid(top)
     samples.forEach(function (s) {
       var text = s[1]
-      if (p != null) text = text.replace(/setStartPower\(12\)/g, "setStartPower(" + p + ")")
-      if (t != null) text = text.replace(/setTopSpeed\(1000\)/g, "setTopSpeed(" + t + ")")
+      if (p != null) text = text.replace(/setStartPower\(22\)/g, "setStartPower(" + p + ")")
+      if (t != null) text = text.replace(/setTopSpeed\(2000\)/g, "setTopSpeed(" + t + ")")
       s[0].textContent = text
     })
     var bad = (power.value.trim() != "" && p == null ? "กำลังเริ่มหมุนต้องอยู่ระหว่าง 0 ถึง 60 " : "")
       + (top.value.trim() != "" && t == null ? "ความเร็วสูงสุดต้องอยู่ระหว่าง 300 ถึง 3000" : "")
-    document.getElementById("cfg-status").textContent = bad || ("โค้ดทุกขั้นในหน้านี้ใช้ กำลังเริ่มหมุน " + (p != null ? p : "12 (ค่าตัวอย่าง)")
-      + " และความเร็วสูงสุด " + (t != null ? t : "1000 (ค่าตัวอย่าง)"))
-    var passed = 0, lines = ["กำลังเริ่มหมุน: " + (p != null ? p : "ยังไม่ได้ใส่") + "  ความเร็วสูงสุด: " + (t != null ? t : "ยังไม่ได้ใส่")]
+    document.getElementById("cfg-status").textContent = bad || ("โค้ดทุกขั้นในหน้านี้ใช้ กำลังเริ่มหมุน " + (p != null ? p : "22 (ค่าเริ่มต้น)")
+      + " และความเร็วสูงสุด " + (t != null ? t : "2000 (ค่าเริ่มต้น)"))
+    var passed = 0, lines = ["กำลังเริ่มหมุน: " + (p != null ? p : "22 (ค่าเริ่มต้น)") + "  ความเร็วสูงสุด: " + (t != null ? t : "2000 (ค่าเริ่มต้น)")]
     document.querySelectorAll(".result select").forEach(function (sel) {
       var n = +sel.dataset.step, v = sel.value
       var note = document.getElementById(sel.id.replace("-r", "-n")).value.trim()

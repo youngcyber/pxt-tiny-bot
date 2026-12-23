@@ -5,8 +5,8 @@
 // Change the start power and the top speed to the numbers found with
 // examples 01 and 02. Robot leaves the line in a curve: raise the top speed
 // number by 200. The robot then drives slower.
-tinyBot.setStartPower(12)
-tinyBot.setTopSpeed(1000)
+tinyBot.setStartPower(22)
+tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
