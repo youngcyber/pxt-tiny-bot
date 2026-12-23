@@ -330,6 +330,20 @@ namespace tinyCore {
         }
     }
 
+    // Progress on the screen, when signals are on: one dot for every cross
+    // line counted and every turn made. The first dot is bottom left; they
+    // fill the bottom row to the right, then the row above.
+    let dots = 0
+    export function clearDots() {
+        dots = 0
+        if (signals) basic.clearScreen()
+    }
+    export function addDot() {
+        if (!signals) return
+        if (dots < 25) led.plot(dots % 5, 4 - Math.floor(dots / 5))
+        dots++
+    }
+
     /** One control update. Returns the tracker event. */
     function controlStep(): number {
         const dt = measureDt()
@@ -356,6 +370,7 @@ namespace tinyCore {
         const out = mixSteer(speedNow, steer)
         writeDrive(out[0], out[1], dt * 1000)
         if (signals) signal(ev, now)
+        if (ev == 1) addDot()
         return ev
     }
 
@@ -524,6 +539,7 @@ namespace tinyCore {
         keepRolling = keep
         if (!keep) stopIfIdle()
         lastNavOk = result == 1
+        if (lastNavOk) addDot()
         return lastNavOk
     }
 
@@ -543,6 +559,7 @@ namespace tinyCore {
         keepRolling = keep
         if (!keep) stopIfIdle()
         lastNavOk = ok
+        if (ok) addDot()
         return ok
     }
 
@@ -565,6 +582,7 @@ namespace tinyCore {
         clearEmergency()
         tracker.reset(input.runningTime())
         resetFollower()
+        clearDots()
         missionLimitMs = Math.max(0, timeLimitMs)
         missionStartMs = input.runningTime()
         missionEndMs = 0
@@ -595,6 +613,7 @@ namespace tinyCore {
         clearEmergency()
         tracker.reset(input.runningTime())
         resetFollower()
+        clearDots()
         missionStartMs = 0
         missionEndMs = 0
         lastNavOk = true

@@ -59,17 +59,18 @@ class Robot {
                 createBuffer: n => new Uint8Array(n),
                 i2cWriteBuffer: (a, b) => self.i2c(a, b),
             },
+            led: { plot: (x, y) => self.dots.push([x, y]) },
             music: { ringTone: f => self.tones.push([self.ms, f]) },
             input: { runningTime: () => Math.floor(self.us / 1000), runningTimeMicros: () => Math.floor(self.us) & 0x3fffffff },
             basic: { pause: ms => self.pause(ms) },
             control: { waitMicros: u => self.advance(u), inBackground: f => self.background(f) },
         }
-        this.shown = []; this.handlers = {}
+        this.shown = []; this.handlers = {}; this.dots = []
         ctx.Button = { A: "A", B: "B", AB: "AB" }; ctx.IconNames = { Yes: "yes", No: "no" }
         ctx.input.onButtonPressed = (b, f) => { self.handlers[b] = f }
         ctx.input.buttonIsPressed = b => self.held == b
         for (const f of ["showString", "showNumber", "showIcon"]) ctx.basic[f] = v => { self.shown.push(v) }
-        ctx.basic.clearScreen = () => {}
+        ctx.basic.clearScreen = () => { self.dots = [] }
         vm.createContext(ctx); script.runInContext(ctx)
         vm.runInContext("var { tinyBot, tinyCore } = api", ctx); this.ctx = ctx
         this.bot = ctx.api.tinyBot; this.core = ctx.api.tinyCore

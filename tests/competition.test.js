@@ -31,6 +31,8 @@ test("the plain robot finishes the competition track with full points", () => {
     assert.equal(res.score, 100)
     assert.ok(res.finished)
     assert.ok(res.r.stopped)
+    // one dot for each of the 3 cross lines and 6 turns: the bottom row, then 4 in the row above
+    assert.deepEqual(res.r.dots, [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [0, 3], [1, 3], [2, 3], [3, 3]])
     console.log(`plain robot: ${res.seconds.toFixed(1)} s`)
 })
 

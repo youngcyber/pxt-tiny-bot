@@ -88,7 +88,9 @@ namespace tinyBot {
     }
 
     /**
-     * Beep and flash the headlights at every cross line and side line.
+     * Beep and flash the headlights at every cross line and side line, and
+     * show progress on the screen: one dot for every cross line counted and
+     * every turn made, starting bottom left.
      * @param on true to switch the signals on
      */
     //% blockId=tinybot_set_signals block="signal track events %on"

@@ -7,6 +7,9 @@
 // left, right, left, a T-junction (left), corners right, left, and the finish.
 tinyBot.setStartPower(22)
 tinyBot.setTopSpeed(2000)
+// One dot on the screen for every cross line counted and every turn made,
+// from the bottom left: 3 cross lines and 6 turns make 9 dots.
+tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
 })
