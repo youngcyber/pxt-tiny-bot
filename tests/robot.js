@@ -49,6 +49,9 @@ class Robot {
             // faster than it coasts, and tauMs is used both ways. A robot at rest
             // hesitates: it starts once (power - stick) x seconds reaches startLag.
             drag: false, startLag: 0,
+            // One wheel unlike the other, as [left, right] factors on the friction,
+            // on the stiction and on the response time of each motor.
+            frictionOf: [1, 1], stickOf: [1, 1], tauOf: [1, 1],
             // Comparators: the share of the spot on black that switches the output.
             switchAt: [0.5, 0.5], hysteresis: 0.06, blackLevel: 1,
             tickMs: 4, limitMs: 120000, held: "",
@@ -137,17 +140,18 @@ class Robot {
             for (const m of [0, 1]) {
                 const c = this.cmd[m], other = this.cmd[1 - m]
                 const way = Math.abs(other) <= this.friction ? 1 : Math.sign(other) == Math.sign(c) ? 0 : 2
-                let held = atRest && Math.abs(c) < this.stick[way]
+                const stick = this.stick[way] * this.stickOf[m], friction = this.friction * this.frictionOf[m]
+                let held = atRest && Math.abs(c) < stick
                 if (atRest && !held && this.startLag > 0) {
-                    this.urge[m] += (Math.abs(c) - this.stick[way]) * dt
+                    this.urge[m] += (Math.abs(c) - stick) * dt
                     held = this.urge[m] < this.startLag
                 } else if (held) this.urge[m] = 0
                 if (this.drag) {
                     const full = this.topSpeed * this.gain[m] / (1 - this.friction)
                     const v = this.v[m], dir = Math.abs(v) >= 3 ? Math.sign(v) : Math.sign(c)
-                    let next = held ? 0 : v + (full * (c - dir * this.friction) - v) * Math.min(1, dt * 1000 / this.tauMs)
+                    let next = held ? 0 : v + (full * (c - dir * friction) - v) * Math.min(1, dt * 1000 / (this.tauMs * this.tauOf[m]))
                     // friction stops the wheel; it does not push it backwards
-                    if (Math.abs(v) >= 3 && next * v < 0 && Math.abs(c) < this.stick[way]) next = 0
+                    if (Math.abs(v) >= 3 && next * v < 0 && Math.abs(c) < stick) next = 0
                     if (Math.abs(v) < 3 && next * c < 0) next = 0
                     this.v[m] = next
                     continue

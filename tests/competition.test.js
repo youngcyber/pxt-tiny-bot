@@ -18,9 +18,10 @@ function variant() {
         blackLevel: rnd(0, 1) < 0.5 ? 0 : 1,
     }
 }
-function race(opt) {
+function race(opt, presses = []) {
     const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1], limitMs: 100000, ...opt })
-    r.example("06-competition.ts", [[100, "A"]])
+    // no button: the rules allow one switch only, so the program starts the robot itself
+    r.example("06-competition.ts", [...presses])
     return { r, ...field.judge(r.path, 100) }
 }
 function many(n, change = v => v) {
@@ -45,6 +46,31 @@ test("the measured robot finishes the competition track with full points", () =>
     const [fx] = field.P(485, 692), [cx] = field.P(886, 692)
     assert.ok(res.r.x > fx && res.r.x < cx, `stopped at x = ${Math.round(res.r.x)}`)
     console.log(`measured robot: ${res.seconds.toFixed(1)} s to the finish gate`)
+})
+
+test("the robot starts by itself; A during the run changes nothing, A afterwards drives again", () => {
+    const [x0, y0] = field.start
+    // after the first run a hand puts the robot back at the start; then A
+    const again = r => { r.x = x0; r.y = y0; r.heading = 0; r.v = [0, 0]; r.handlers.A() }
+    const r = new Robot({ track: field.track, x: x0, y: y0, limitMs: 140000, ...measured.robot() })
+    r.at(5000, () => r.handlers.A())
+    r.at(60000, () => again(r))
+    r.example("06-competition.ts")
+    const first = r.path.filter(p => p[2] < 60000), second = r.path.filter(p => p[2] >= 60000)
+    assert.equal(field.judge(first, 100).score, 100)
+    assert.equal(field.judge(second, 100).score, 100)
+    assert.equal(r.dots.length, 9)
+    assert.ok(r.stopped)
+})
+
+test("B stops the robot at once", () => {
+    const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1], limitMs: 20000, ...measured.robot() })
+    r.at(4000, () => r.handlers.B())
+    r.example("06-competition.ts")
+    assert.ok(r.stopped)
+    assert.ok(field.judge(r.path, 100).score < 100)
+    const at = r.path.find(p => p[2] >= 4300), end = r.path[r.path.length - 1]
+    assert.ok(Math.hypot(end[0] - at[0], end[1] - at[1]) < 30, "it rolled on after B")
 })
 
 test("nearly all of 60 robots that fit the measurements finish with full points", () => {

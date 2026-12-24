@@ -56,14 +56,16 @@ extension นี้จึงใช้วิธีอื่น:
 ```blocks
 tinyBot.setStartPower(22)
 tinyBot.setSignals(true)
-input.onButtonPressed(Button.A, function () {
-    basic.pause(500)
-    tinyBot.learnWhite()
-    tinyBot.startMission(90)
-    tinyBot.driveCourse(3, "LRLLRL")
-    tinyBot.finishMission()
-})
+basic.pause(500)
+tinyBot.learnWhite()
+tinyBot.startMission(90)
+tinyBot.driveCourse(3, "LRLLRL")
+tinyBot.finishMission()
 ```
+
+กติกาให้ใช้สวิตช์เดียว โปรแกรมจึงเริ่มเองครึ่งวินาทีหลังเปิดสวิตช์ของรถ ไม่ต้องกดปุ่ม
+ไฟล์เต็ม `examples/06-competition.ts` มีปุ่ม B สำหรับหยุด และปุ่ม A สำหรับวิ่งซ้ำตอนซ้อม
+**ปิดสวิตช์รถก่อนดาวน์โหลดโปรแกรมทุกครั้ง** เพราะรถจะออกตัวทันทีที่โปรแกรมเริ่ม
 
 `drive the course: 3 cross lines, then corners "LRLLRL"` วิ่งทั้งสนามด้วยกฎเดียว:
 

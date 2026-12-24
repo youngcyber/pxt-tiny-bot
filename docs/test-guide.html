@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>คู่มือทดสอบ Tiny Bot</title>
-<meta name="claude:search" content="คู่มือทดสอบรถหุ่นยนต์เดินตามเส้น Yahboom Tiny:bit ทีละขั้น 10 ขั้น ตั้งแต่มอเตอร์ ความเร็ว เซนเซอร์ดิจิตอล โค้ง S มุมฉาก สามแยก จนถึงสนามแข่งขันและรอบเร็ว ผู้ใช้ใส่กำลังเริ่มหมุนและความเร็วสูงสุดของรถครั้งเดียว โค้ดทุกขั้นเปลี่ยนตาม แล้วคัดลอกโค้ด บันทึกผลผ่านหรือไม่ผ่าน และคัดลอกสรุปผลได้ มีแผนวันแข่งท้ายหน้า A step-by-step line follower robot test checklist and manual in Thai.">
+<meta name="claude:search" content="คู่มือทดสอบรถหุ่นยนต์เดินตามเส้น Yahboom Tiny:bit ทีละขั้น 6 ขั้น สำหรับบล็อกวิ่งทั้งสนาม (drive the course): มอเตอร์ เซนเซอร์ดิจิตอล โค้ง S และก้างปลา ช่วงมุมและสามแยก ทั้งสนาม จุดหยุดและความเร็ว ผู้ใช้ใส่กำลังเริ่มหมุน เวลาเบรก กำลังวิ่ง และเวลาวิ่งต่อของรถครั้งเดียว โค้ดทุกขั้นเปลี่ยนตาม แล้วคัดลอกโค้ด บันทึกผลผ่านหรือไม่ผ่านและจำนวนจุดบนจอ และคัดลอกสรุปผลได้ มีโปรแกรมเทียบเซนเซอร์สองตัวด้วยจุดบนจอ มีที่อยู่ส่วนขยายบน GitHub ให้คัดลอก และแผนวันแข่งท้ายหน้า A step-by-step line follower robot test checklist and manual in Thai.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: one reading column; each step is a row with its number in a left rail; a sticky strip of 10 step links shows results; a two-field panel holds the robot's own numbers and rewrites every code sample. */
+/* Layout: one reading column; each step is a row with its number in a left rail; a sticky strip of 6 step links shows results; a five-field panel holds the robot's own numbers and rewrites every code sample. */
 :root {
   --bg: #f3f6f6;
   --surface: #ffffff;
@@ -109,8 +109,10 @@ textarea { grid-column: 1 / -1; width: 100%; resize: vertical; font-size: 15px; 
 .mine h2 { font-size: 17px; margin-bottom: 8px; }
 .mine .fields { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 8px; }
 .mine label { font-size: 14px; font-weight: 600; display: grid; gap: 4px; }
+.mine label small { font-weight: 400; color: var(--muted); }
 input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 9em; font-variant-numeric: tabular-nums; }
 input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.copy.near { margin-left: 6px; }
 .note { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; margin: 10px 0 0; }
 .plan { border-top: 1px solid var(--line); padding: 28px 0; }
 .plan h3 { font-size: 16px; color: var(--ink); margin-top: 18px; }
@@ -122,41 +124,50 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <main>
 <header>
 <h1>คู่มือทดสอบ Tiny Bot</h1>
-<p class="lede">ทดสอบทีละขั้นตามลำดับ 1 ถึง 10 ด้วยส่วนขยาย Tiny Bot บนรถ Yahboom Tiny:bit ขั้นใดไม่ผ่าน ให้แก้ที่ขั้นนั้นก่อนไปต่อ เพราะขั้นหลังใช้ผลของขั้นก่อน</p>
+<p class="lede">ทดสอบทีละขั้นตามลำดับ 1 ถึง 6 ด้วยบล็อก <b>วิ่งทั้งสนาม</b> (drive the course) ของส่วนขยาย Tiny Bot บนรถ Yahboom Tiny:bit ขั้นใดไม่ผ่าน ให้แก้ที่ขั้นนั้นก่อนไปต่อ เพราะขั้นหลังใช้ผลของขั้นก่อน</p>
 <dl class="setup">
 <div><dt>เซนเซอร์ซ้าย / ขวา</dt><dd>P13 / P14</dd></div>
-<div><dt>ชนิดเซนเซอร์</dt><dd>ดิจิตอล 2 ตัว</dd></div>
+<div><dt>ชนิดเซนเซอร์</dt><dd>ดิจิตอล 2 ตัว ห่างกัน 30 มม.</dd></div>
 <div><dt>มอเตอร์และไฟหน้า</dt><dd>I2C 0x01</dd></div>
 <div><dt>แบตเตอรี่</dt><dd>18650 3.6–4.2 V</dd></div>
-<div><dt>เส้นสนาม</dt><dd>18 มม. เส้นตัด 5 มม.</dd></div>
-<div><dt>ส่วนขยาย</dt><dd>v0.1.0</dd></div>
+<div><dt>เส้นสนาม</dt><dd>18 มม. ก้างปลา 5 มม.</dd></div>
+<div><dt>ครบสนาม</dt><dd>9 จุดบนจอ</dd></div>
 </dl>
 <div class="mine">
 <h2>ค่าของรถคันนี้</h2>
 <div class="fields">
-<label for="cfg-power">กำลังเริ่มหมุน (ขั้นที่ 1)<input type="number" id="cfg-power" min="0" max="60" step="1" inputmode="numeric" placeholder="22"></label>
-<label for="cfg-top">ความเร็วสูงสุด มม./วินาที (ขั้นที่ 2)<input type="number" id="cfg-top" min="300" max="3000" step="50" inputmode="numeric" placeholder="2000"></label>
+<label for="cfg-power">กำลังเริ่มหมุน<small>จากขั้นที่ 1</small><input type="number" id="cfg-power" data-name="กำลังเริ่มหมุน" min="0" max="60" step="1" inputmode="numeric" placeholder="22"></label>
+<label for="cfg-brake">เวลาเบรก (ms)<small>รถเลยมุม: เพิ่มทีละ 15</small><input type="number" id="cfg-brake" data-name="เวลาเบรก (ms)" min="0" max="200" step="5" inputmode="numeric" placeholder="35"></label>
+<label for="cfg-curve">กำลังช่วงโค้ง<small>โค้ง S และก้างปลา</small><input type="number" id="cfg-curve" data-name="กำลังช่วงโค้ง" min="1" max="30" step="1" inputmode="numeric" placeholder="5"></label>
+<label for="cfg-corner">กำลังช่วงมุม<small>มุมฉากและสามแยก</small><input type="number" id="cfg-corner" data-name="กำลังช่วงมุม" min="1" max="30" step="1" inputmode="numeric" placeholder="3"></label>
+<label for="cfg-after">วิ่งต่อหลังมุมสุดท้าย (ms)<small>ว่าง = อัตโนมัติ (ขั้นที่ 6)</small><input type="number" id="cfg-after" data-name="วิ่งต่อหลังมุมสุดท้าย (ms)" min="500" max="8000" step="100" inputmode="numeric" placeholder="อัตโนมัติ"></label>
 </div>
 <p class="hint" id="cfg-status" role="status"></p>
+<p class="hint">เว้นว่างไว้เพื่อใช้ค่าเริ่มต้น เมื่อใส่ค่าที่ต่างจากค่าเริ่มต้น โค้ดของขั้นที่ 3 ถึง 5 จะมีบล็อก <code>setCoursePower</code> หรือ <code>setCourseBrake</code> เพิ่มให้เอง</p>
 </div>
 </header>
 
 <div class="bar">
-<nav aria-label="ขั้นตอน"><a href="#step-01" data-nav="1" title="กำลังเริ่มหมุนและทิศมอเตอร์">1</a><a href="#step-02" data-nav="2" title="วัดความเร็วสูงสุด">2</a><a href="#step-03" data-nav="3" title="เซนเซอร์เส้น">3</a><a href="#step-04" data-nav="4" title="เดินตามเส้น">4</a><a href="#step-05" data-nav="5" title="โค้ง S">5</a><a href="#step-06" data-nav="6" title="เส้นตัดและมุมฉาก">6</a><a href="#step-07" data-nav="7" title="สามแยก">7</a><a href="#step-08" data-nav="8" title="ซ้อมช่วงมุมทั้งชุด">8</a><a href="#step-09" data-nav="9" title="สนามแข่งขัน">9</a><a href="#step-10" data-nav="10" title="รอบเร็ว">10</a></nav>
-<span class="count" id="count">ผ่าน 0 จาก 10</span>
+<nav aria-label="ขั้นตอน"><a href="#step-01" data-nav="1" title="กำลังเริ่มหมุนและทิศมอเตอร์">1</a><a href="#step-02" data-nav="2" title="เซนเซอร์เส้น">2</a><a href="#step-03" data-nav="3" title="โค้ง S และก้างปลา">3</a><a href="#step-04" data-nav="4" title="ช่วงมุมทั้งชุด">4</a><a href="#step-05" data-nav="5" title="ทั้งสนาม">5</a><a href="#step-06" data-nav="6" title="จุดหยุดและความเร็ว">6</a></nav>
+<span class="count" id="count">ผ่าน 0 จาก 6</span>
 </div>
 
 <section class="prep" id="prepare">
 <h2>เตรียมก่อนเริ่ม</h2>
 <ol>
-<li>เพิ่มส่วนขยาย <b>Tiny Bot</b> ใน MakeCode ตามวิธีใน README ของโปรเจกต์ ไม่ต้องติดตั้ง Tiny-bitLib ของ Yahboom คู่กัน</li>
-<li>ชาร์จแบตเตอรี่ให้เต็มก่อนวัดค่าในขั้นที่ 1 และ 2 ค่าทั้งสองอาจเปลี่ยนเมื่อแบตเตอรี่อ่อนหรือเปลี่ยนผิวพื้น ให้วัดซ้ำเมื่อรถเริ่มวิ่งต่างจากเดิม</li>
-<li>ทำสนามซ้อมด้วยเส้นดำกว้าง <b>18 มม.</b> และเส้นตัดกว้าง <b>5 มม.</b> บนพื้นขาว ให้ผิวใกล้เคียงสนามไวนิลที่สุด</li>
-<li>โค้ดตัวอย่างและส่วนขยายใช้ค่าเริ่มต้น <b>กำลังเริ่มหมุน 22</b> และ <b>ความเร็วสูงสุด 2000</b> ซึ่งเป็นค่าประมาณสำหรับ Tiny:bit คันนี้ ในตัวจำลอง ค่าคู่นี้ได้คะแนนเต็ม 23–33 คันจาก 40 เมื่อความเร็วจริงของรถอยู่ระหว่าง 1500 ถึง 3000 มม./วินาที และ 16 คันเมื่อรถช้ากว่านั้น ค่าที่วัดเองในขั้นที่ 1 และ 2 ให้ผลดีกว่า</li>
+<li><b>ทุกครั้งที่สร้างโปรเจกต์ใหม่ใน MakeCode ต้องเพิ่มส่วนขยาย Tiny Bot ก่อน:</b> กด <b>Extensions</b> วางที่อยู่นี้ในช่องค้นหา แล้วเลือก <b>tiny-bot</b><br><code id="ext-url">https://github.com/youngcyber/pxt-tiny-bot</code> <button type="button" class="copy near" data-copy="ext-url">คัดลอก</button><br>ไม่ต้องติดตั้ง Tiny-bitLib ของ Yahboom คู่กัน ถ้าวางโค้ดแล้ว MakeCode ขึ้นข้อผิดพลาดว่าไม่รู้จัก <code>tinyBot</code> แปลว่ายังไม่ได้เพิ่มส่วนขยาย</li>
+<li><b>ต้องเป็นส่วนขยายรุ่นที่มีบล็อกวิ่งทั้งสนาม:</b> ในกลุ่ม Navigation ต้องมีบล็อก <b>วิ่งทั้งสนาม: เส้นตัด … เส้น แล้วเลี้ยวตามลำดับ …</b> ถ้าไม่มี หรือ MakeCode ไม่รู้จัก <code>driveCourse</code> แปลว่าโปรเจกต์นั้นใช้รุ่นเก่า ให้สร้างโปรเจกต์ใหม่แล้วเพิ่มส่วนขยายอีกครั้ง หรือในโปรเจกต์เดิมเปิดโหมด JavaScript → Explorer → กดรีเฟรชข้าง <code>tiny-bot</code></li>
+<li>ชาร์จแบตเตอรี่ให้เต็มก่อนทำขั้นที่ 1 กำลังเริ่มหมุนอาจเปลี่ยนเมื่อแบตเตอรี่อ่อนหรือเปลี่ยนผิวพื้น ให้วัดซ้ำเมื่อรถเริ่มวิ่งต่างจากเดิม</li>
+<li>สนามซ้อม: เส้นดำกว้าง <b>18 มม.</b> และเส้นก้างปลากว้าง <b>5 มม.</b> บนพื้นขาว ให้ผิวใกล้เคียงสนามไวนิลที่สุด</li>
 <li>แต่ละขั้น: ใส่ค่าของรถในช่องด้านบน กด <b>คัดลอก</b> ที่โค้ดตัวอย่าง วางทับทั้งหมดในโหมด JavaScript ของ MakeCode แล้วกด Download</li>
-<li>ตั้งแต่ขั้นที่ 3: <b>ก่อนกด A ต้องวางรถให้เส้นอยู่ระหว่างเซนเซอร์สองตัว</b> เพราะรถเรียนรู้สีของพื้นขาวตอนกดปุ่ม ถ้าเซนเซอร์ตัวใดอยู่บนเส้น รถจะจำผิดหรือขึ้น ✗</li>
+<li>ตั้งแต่ขั้นที่ 2: <b>ก่อนกด A ต้องวางรถให้เส้นอยู่ระหว่างเซนเซอร์สองตัว</b> เพราะรถเรียนรู้สีของพื้นขาวตอนกดปุ่ม ถ้าเซนเซอร์ตัวใดอยู่บนเส้น รถจะจำผิดหรือขึ้น ✗</li>
+<li>โปรแกรมขั้นที่ 5 ต่างจากขั้นอื่น: <b>ออกตัวเองเมื่อเปิดสวิตช์ของรถ</b> ตามกติกาสวิตช์เดียว ให้ปิดสวิตช์ของรถก่อนดาวน์โหลดโปรแกรมนั้นทุกครั้ง</li>
+<li>ทุกครั้งที่ลอง ให้จดสองอย่าง: <b>จอขึ้นกี่จุด</b> และ <b>รถหลุดหรือหยุดตรงไหน</b> สองข้อนี้บอกได้ว่าต้องแก้ค่าไหน</li>
 </ol>
-<p class="hint">ตัวเลขที่เขียนว่า "ในตัวจำลอง" มาจากรถจำลองในคอมพิวเตอร์ ยังไม่ได้ยืนยันกับรถจริง ใช้บอกทิศทางการปรับ ไม่ใช่ค่าที่รับประกัน</p>
+<h3>ค่าที่ใช้ออกแบบ วัดจากรถจริงหนึ่งคัน</h3>
+<div class="scroll num-col"><table><thead><tr><th>สิ่งที่วัด</th><th>ค่า</th></tr></thead><tbody><tr><td>ระยะระหว่างเซนเซอร์ / เซนเซอร์อยู่หน้าเพลาล้อ</td><td>30 มม. / 40 มม.</td></tr><tr><td>ระยะระหว่างล้อ / ขนาดล้อ</td><td>75 มม. / 43 มม.</td></tr><tr><td>กำลังต่ำสุดที่รถขยับ: วิ่งตรง / ล้อเดียว / หมุนตัว</td><td>22 / 24 / 24</td></tr><tr><td>ความเร็วที่กำลัง 28 และ 36</td><td>ราว 230 และ 340 มม./วินาที</td></tr><tr><td>เซนเซอร์ไหลเลยขอบเส้นหลังตัดกำลัง (จากกำลัง 36 / 50)</td><td>20 / 40 มม.</td></tr></tbody></table></div>
+<p class="hint">รถคันนี้วิ่งต่อเนื่องช้ากว่าราว 150 มม./วินาทีไม่ได้ และมอเตอร์ตอบสนองช้าราว 0.1 วินาที บล็อกวิ่งทั้งสนามจึงใช้กำลังต่ำคงที่ และเบรกล้อด้านในสั้น ๆ ตอนเริ่มเลี้ยว</p>
+<p class="hint">ตัวเลขที่เขียนว่า "ในตัวจำลอง" มาจากรถจำลองในคอมพิวเตอร์ที่ปรับให้ตรงกับค่าในตารางนี้ ยังไม่ได้ยืนยันกับรถจริง ใช้บอกทิศทางการปรับ ไม่ใช่ค่าที่รับประกัน</p>
 </section>
 
 <section class="step" id="step-01">
@@ -164,7 +175,7 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <div class="body">
 <h2>กำลังเริ่มหมุนและทิศมอเตอร์</h2>
 <p class="need"><span>ต้องมี</span> พื้นผิวแบบเดียวกับที่จะวิ่ง แบตเตอรี่ชาร์จเต็ม</p>
-<p>หาเลขกำลังต่ำสุดที่รถเคลื่อนที่จริง (start power) และยืนยันว่าล้อทั้งสองหมุนไปข้างหน้า เลขนี้ใช้ในทุกขั้นต่อจากนี้</p>
+<p>หาเลขกำลังต่ำสุดที่รถเคลื่อนที่จริง (start power) และยืนยันว่าล้อทั้งสองหมุนไปข้างหน้า บล็อกวิ่งทั้งสนามใช้กำลังสูงกว่าเลขนี้เพียงเล็กน้อย เลขนี้จึงกำหนดความเร็วของรถทั้งสนาม</p>
 <details class="code"><summary>โค้ดตัวอย่าง 1 <button type="button" class="copy" data-copy="code-01">คัดลอก</button></summary><pre id="code-01"><code>// Find the start power and check the motor directions.
 // A: one step more power, forwards for half a second. The screen shows the power.
 // B: one step less.
@@ -183,6 +194,7 @@ input.onButtonPressed(Button.B, function () {
     basic.showNumber(power)
 })
 basic.showNumber(power)</code></pre></details>
+
 <h3>วิธีทดสอบ</h3>
 <ol><li>โปรแกรมนี้ตั้งกำลังเริ่มหมุนเป็น 0 ไว้ เลขบนจอจึงเป็นกำลังจริงของมอเตอร์</li><li>วางรถบนพื้น กด <b>A</b> ทีละครั้ง จอขึ้นเลขกำลัง (เพิ่มครั้งละ 2) แล้วรถพยายามเดินหน้าครึ่งวินาที</li><li>จดเลข<b>แรก</b>ที่รถเคลื่อนที่ไปข้างหน้าจริง ไม่นับตอนที่มอเตอร์มีแค่เสียงหรือล้อสั่น</li><li>กด <b>B</b> เพื่อลดเลขลง แล้วทำซ้ำอีก 2 รอบ ให้ได้เลขเดิม</li><li>ใส่เลขนี้ในช่อง <b>กำลังเริ่มหมุน</b> ด้านบนของหน้านี้</li></ol>
 <h3>ผ่านเมื่อ</h3>
@@ -190,53 +202,22 @@ basic.showNumber(power)</code></pre></details>
 <h3>ถ้าไม่ผ่าน</h3>
 <div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>ล้อข้างหนึ่งหมุนถอยหลัง</td><td>เพิ่มบล็อก <code>set motor direction</code> ของล้อข้างนั้นเป็น reversed ในทุกโปรแกรม</td></tr><tr><td>รถเบี้ยวไปทางขวา</td><td>ใช้ <code>set trim</code> ค่าบวก เริ่มที่ 2 (ค่าบวกทำให้ล้อซ้ายช้าลง)</td></tr><tr><td>รถเบี้ยวไปทางซ้าย</td><td>ใช้ <code>set trim</code> ค่าลบ เริ่มที่ -2</td></tr><tr><td>เลขเปลี่ยนไปมาแต่ละรอบ</td><td>ชาร์จแบตเตอรี่ให้เต็มแล้ววัดใหม่บนพื้นเดิม</td></tr><tr><td>ไม่ขยับแม้เลขเกิน 40</td><td>เช็คสวิตช์เปิดปิดและแบตเตอรี่ 18650</td></tr></tbody></table></div>
 
-<p class="note">อย่าปัดเลขขึ้นเผื่อไว้ ในตัวจำลอง (รถสุ่ม 60 คัน วิ่งเต็มสนาม) ถ้าตั้งสูงกว่าค่าจริง 6 จะได้คะแนนเต็มเหลือ 26 คัน จากเดิม 44 คัน ส่วนตั้งต่ำกว่าค่าจริง 3 ได้ 54 คัน ถ้าลังเลระหว่างสองเลข ให้ใช้เลขที่ต่ำกว่า</p>
+<p class="note">ใช้เลขที่วัดได้ตรง ๆ ไม่ต้องเผื่อ ในตัวจำลอง (รถ 100 คันที่เริ่มขยับจริงที่ 22 วิ่งทั้งสนาม): ตั้ง 22 ได้ 100 คะแนน 100 คัน ตั้ง 25 ได้ 98 คัน ตั้ง 28 ได้ 96 คัน ตั้ง 19 ได้ 98 คันแต่ช้าลง 10 วินาที ตั้ง 16 รถแทบไม่เดิน ได้เพียง 11 คัน</p>
 <div class="result">
 <label for="s01-r">ผลการทดสอบ</label>
 <select id="s01-r" data-step="1"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
 <label for="s01-n" class="sr">บันทึกของขั้นที่ 1</label>
-<textarea id="s01-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
+<textarea id="s01-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น จำนวนจุดบนจอ เวลาแต่ละรอบ หรือจุดที่รถหลุด"></textarea>
 </div>
 </div>
 </section>
 <section class="step" id="step-02">
 <div class="num">2</div>
 <div class="body">
-<h2>วัดความเร็วสูงสุด</h2>
-<p class="need"><span>ต้องมี</span> ตลับเมตร ทางตรงยาวอย่างน้อย 1.5 เมตร</p>
-<p>ชุดค่าสำเร็จรูปทุกชุดถูกออกแบบสำหรับรถที่วิ่ง 1000 มม./วินาที ที่กำลังเต็ม เลขนี้บอกโปรแกรมว่ารถของคุณเร็วกว่าหรือช้ากว่านั้นเท่าไร</p>
-<details class="code"><summary>โค้ดตัวอย่าง 2 <button type="button" class="copy" data-copy="code-02">คัดลอก</button></summary><pre id="code-02"><code>// Measure the top speed. First set the start power found with example 01.
-// Put the robot on the floor beside a tape measure and press A: it drives
-// at speed 30 for two seconds. Measure how far it went, in millimetres.
-//   top speed (mm/s) = distance x 1.7
-// Use that number in "set top speed" in your programs.
-tinyBot.setStartPower(22)
-input.onButtonPressed(Button.A, function () {
-    tinyBot.driveFor(30, 30, 2000)
-})</code></pre></details>
-<h3>วิธีทดสอบ</h3>
-<ol><li>ใส่กำลังเริ่มหมุนจากขั้นที่ 1 ในช่องด้านบนก่อนคัดลอกโค้ด</li><li>วางรถข้างตลับเมตร ทำเครื่องหมายที่ล้อ แล้วกด <b>A</b> รถวิ่งที่ความเร็ว 30 นาน 2 วินาที</li><li>วัดระยะที่รถวิ่งได้เป็นมิลลิเมตร ทำ 3 ครั้ง แล้วหาค่าเฉลี่ย</li><li><b>ความเร็วสูงสุด = ระยะเฉลี่ย × 1.7</b></li><li>รอบแรกให้ใส่ค่าที่คำนวณได้ <b>คูณ 1.2</b> ปัดเป็นหลักร้อย ในช่อง <b>ความเร็วสูงสุด</b> ด้านบน</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>ระยะทั้ง 3 ครั้งต่างกันไม่เกิน 10%</li><li>ได้เลขความเร็วสูงสุด และใส่ในช่องด้านบนแล้ว</li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>รถวิ่งไม่ตรง วัดระยะยาก</td><td>กลับไปปรับ <code>set trim</code> ในขั้นที่ 1</td></tr><tr><td>ระยะแต่ละครั้งต่างกันมาก</td><td>ชาร์จแบตเตอรี่ เช็คว่าล้อไม่ลื่นบนพื้น แล้ววัดใหม่</td></tr><tr><td>รถแทบไม่ขยับ</td><td>กำลังเริ่มหมุนต่ำเกินไป กลับไปทำขั้นที่ 1</td></tr></tbody></table></div>
-
-<p class="note">ยิ่งใส่เลขความเร็วสูงสุดมาก รถยิ่งวิ่งช้าลงทุกช่วง ในตัวจำลอง ใส่มากกว่าค่าจริง 15–30% ได้คะแนนเต็ม 50–52 คันจาก 60 (ใส่ค่าตรงได้ 44 คัน) แต่ช้าลง 2–5 วินาที ส่วนรถที่เร็วกว่าเลขที่ใส่ไว้ 2.5 เท่า หลุดตั้งแต่โค้ง S</p>
-<div class="result">
-<label for="s02-r">ผลการทดสอบ</label>
-<select id="s02-r" data-step="2"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s02-n" class="sr">บันทึกของขั้นที่ 2</label>
-<textarea id="s02-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
-</div>
-</div>
-</section>
-<section class="step" id="step-03">
-<div class="num">3</div>
-<div class="body">
 <h2>เซนเซอร์เส้น</h2>
-<p class="need"><span>ต้องมี</span> เส้นดำกว้าง 18 มม. บนพื้นขาว ไม้บรรทัด</p>
-<p>ยืนยันว่าเซนเซอร์ดิจิตอลทั้งสองตัวแยกดำกับขาวได้ และเส้นกว้าง 18 มม. ลอดอยู่ระหว่างเซนเซอร์สองตัวได้</p>
-<details class="code"><summary>โค้ดตัวอย่าง 3 <button type="button" class="copy" data-copy="code-03">คัดลอก</button></summary><pre id="code-03"><code>// Check the two line sensors. Stand the robot over the line, with the line
+<p class="need"><span>ต้องมี</span> เส้นดำกว้าง 18 มม. และเส้นตัดกว้าง 5 มม. บนพื้นขาว</p>
+<p>บล็อกวิ่งทั้งสนามตัดสินใจจากสองอย่างเท่านั้น: เซนเซอร์ตัวไหนเห็นดำ และเห็นดำพร้อมกันหรือไม่ ขั้นนี้ยืนยันว่าเส้น 18 มม. ลอดระหว่างเซนเซอร์ได้ เส้นก้างปลาบาง 5 มม. ทำให้เซนเซอร์สองตัวดำพร้อมกัน และเซนเซอร์สองตัวเห็นเส้นได้เท่ากันตอนรถวิ่ง</p>
+<details class="code"><summary>โค้ดตัวอย่าง 2 <button type="button" class="copy" data-copy="code-02">คัดลอก</button></summary><pre id="code-02"><code>// Check the two line sensors. Stand the robot over the line, with the line
 // between the sensors, and press A: the robot learns what white looks like.
 // Then slide the robot sideways by hand: the left headlight colour is
 // red = left sensor on the line, blue = right sensor, purple = both.
@@ -260,80 +241,79 @@ basic.forever(function () {
     }
     basic.pause(20)
 })</code></pre></details>
-<h3>วิธีทดสอบ</h3>
-<ol><li>วางรถคร่อมเส้น ให้เส้นอยู่ระหว่างเซนเซอร์สองตัว (เซนเซอร์ทั้งคู่อยู่บนพื้นขาว) แล้วกด <b>A</b> ต้องขึ้น ✓</li><li>เลื่อนรถไปทางขวาด้วยมือจนเซนเซอร์<b>ซ้าย</b>ทับเส้น ไฟหน้าต้องเป็นสี<b>แดง</b></li><li>เลื่อนรถไปทางซ้ายจนเซนเซอร์<b>ขวา</b>ทับเส้น ไฟหน้าต้องเป็นสี<b>น้ำเงิน</b></li><li>วางรถให้เซนเซอร์สองตัวทับเส้นตัดขวาง ไฟหน้าต้องเป็นสี<b>ม่วง</b></li><li>วัดระยะห่างระหว่างเซนเซอร์สองตัว และระยะจากเซนเซอร์ถึงเพลาล้อ แล้วจดในช่องบันทึก</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>กด A แล้วขึ้น ✓</li><li>วางเส้นไว้ตรงกลาง ไฟหน้าดับ</li><li>ไฟแดง น้ำเงิน และม่วง ตรงตามตำแหน่ง</li><li>ไฟไม่กะพริบเองเมื่อรถอยู่นิ่ง</li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>กด A แล้วขึ้น ✗</td><td>เซนเซอร์สองตัวอ่านไม่ตรงกัน ตัวหนึ่งอยู่บนเส้น วางใหม่ให้ทั้งคู่อยู่บนพื้นขาวแล้วกด A อีกครั้ง</td></tr><tr><td>ไฟติดตลอดแม้วางเส้นไว้ตรงกลาง</td><td>เส้นกว้างกว่าช่องระหว่างเซนเซอร์ วัดความกว้างเส้นและระยะเซนเซอร์ วิธีคร่อมเส้นต้องการช่องกว้างกว่าเส้น</td></tr><tr><td>ทับเส้นดำแล้วไฟไม่ติด</td><td>เทปดำบางชนิดสะท้อนแสงอินฟราเรด ลองเทปผิวด้านหรือกระดาษพิมพ์สีดำ</td></tr><tr><td>ไฟกะพริบที่ขอบเส้น</td><td>ปกติสำหรับเซนเซอร์ดิจิตอล ถ้ากะพริบตอนอยู่กลางพื้นขาว ให้เช็คพื้นว่ามีลายหรือรอยเปื้อน</td></tr></tbody></table></div>
-
-<p class="note">ระยะเซนเซอร์ที่โปรแกรมสมมติไว้คือห่างกันประมาณ 25 มม. และอยู่หน้าเพลาล้อประมาณ 40 มม. ซึ่งประมาณจากรูปสินค้า ยังไม่ได้วัดจากรถจริง ในตัวจำลอง ถ้าห่างกันเพียง 22 มม. ผลแย่ลงราวครึ่งหนึ่ง ค่าที่วัดได้จริงจึงสำคัญ</p>
-<div class="result">
-<label for="s03-r">ผลการทดสอบ</label>
-<select id="s03-r" data-step="3"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s03-n" class="sr">บันทึกของขั้นที่ 3</label>
-<textarea id="s03-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
-</div>
-</div>
-</section>
-<section class="step" id="step-04">
-<div class="num">4</div>
-<div class="body">
-<h2>เดินตามเส้น</h2>
-<p class="need"><span>ต้องมี</span> สนามวงรีหรือเส้นโค้งกว้าง ๆ</p>
-<p>รถวิ่งคร่อมเส้นได้ด้วยชุดค่า careful ซึ่งเป็นชุดค่าที่ใช้กับเส้นตัด เส้นขาด และมุมฉาก</p>
-<details class="code"><summary>โค้ดตัวอย่าง 4 <button type="button" class="copy" data-copy="code-04">คัดลอก</button></summary><pre id="code-04"><code>// Follow a line. A: start, B: stop.
-// Change the start power and the top speed to the numbers found with
-// examples 01 and 02.
-tinyBot.setStartPower(22)
-tinyBot.setTopSpeed(2000)
-tinyBot.useProfile(tinyBot.Profile.Careful)
-let running = false
+<details class="code"><summary>โค้ดเทียบเซนเซอร์สองตัว <button type="button" class="copy" data-copy="code-02b">คัดลอก</button></summary><pre id="code-02b"><code>// Do the two line sensors see the line equally well? Paste into MakeCode.
+// Stand the robot on white, about 10 cm before a straight part of the black
+// line, facing it squarely, so that both sensors cross the line. Press A:
+// the robot drives across the line and stops.
+// The screen then shows for how long each sensor saw black, one dot for
+// every 10 ms:
+//   the two top rows    : the left sensor
+//   the two bottom rows : the right sensor
+// The two counts should be nearly the same. Do it three times.
+// raw power
+tinyBot.setStartPower(0)
 input.onButtonPressed(Button.A, function () {
+    // time for the finger to leave the button
+    basic.pause(700)
+    basic.clearScreen()
+    // both sensors are over white now
     tinyBot.learnWhite()
-    running = true
-})
-input.onButtonPressed(Button.B, function () {
-    running = false
-    tinyBot.stop()
-})
-basic.forever(function () {
-    if (running) {
-        tinyBot.followStep()
+    if (!(tinyBot.whiteLearned())) {
+        basic.showIcon(IconNames.No)
+        return
     }
-    basic.pause(5)
-})</code></pre></details>
+    let left = 0
+    let right = 0
+    let start = input.runningTime()
+    let last = start
+    tinyBot.drive(30, 30)
+    while (input.runningTime() - start &lt; 1200) {
+        let now = input.runningTime()
+        if (tinyBot.onLine(tinyBot.Side.Left)) {
+            left += now - last
+        }
+        if (tinyBot.onLine(tinyBot.Side.Right)) {
+            right += now - last
+        }
+        last = now
+        control.waitMicros(1000)
+    }
+    tinyBot.stop()
+    for (let i = 0; i &lt; Math.min(10, Math.round(left / 10)); i++) {
+        led.plot(i % 5, Math.floor(i / 5))
+    }
+    for (let j = 0; j &lt; Math.min(10, Math.round(right / 10)); j++) {
+        led.plot(j % 5, 3 + Math.floor(j / 5))
+    }
+})
+basic.showString("A")</code></pre></details>
 <h3>วิธีทดสอบ</h3>
-<ol><li>วางรถให้เส้นอยู่ระหว่างเซนเซอร์ กด <b>A</b> รถเรียนรู้พื้นขาวแล้วเริ่มวิ่ง</li><li>กด <b>B</b> เพื่อหยุด</li><li>ดูว่ารถส่ายมากหรือน้อยบนทางตรง</li></ol>
+<ol><li>วางรถคร่อมเส้น ให้เส้นอยู่ระหว่างเซนเซอร์สองตัว (เซนเซอร์ทั้งคู่อยู่บนพื้นขาว) แล้วกด <b>A</b> ต้องขึ้น ✓</li><li>เลื่อนรถไปทางขวาด้วยมือจนเซนเซอร์<b>ซ้าย</b>ทับเส้น ไฟหน้าต้องเป็นสี<b>แดง</b></li><li>เลื่อนรถไปทางซ้ายจนเซนเซอร์<b>ขวา</b>ทับเส้น ไฟหน้าต้องเป็นสี<b>น้ำเงิน</b></li><li>วางรถคร่อมเส้นหลักก่อนถึงเส้นก้างปลา แล้วเลื่อนรถไปข้างหน้าช้า ๆ ผ่านเส้นก้างปลา ไฟหน้าต้องเป็นสี<b>ม่วง</b>ตอนเซนเซอร์อยู่บนเส้นก้างปลา ทำกับเส้นก้างปลาทั้ง 3 เส้น</li><li><b>เทียบเซนเซอร์สองตัว:</b> ลงโค้ดเทียบเซนเซอร์ วางรถบนพื้นขาว ห่างจากเส้นดำช่วงตรงราว 10 ซม. หันหน้าตั้งฉากเข้าหาเส้น กด <b>A</b> รถวิ่งข้ามเส้นแล้วหยุดเอง</li><li>นับจุดบนจอ: <b>สองแถวบน</b>คือเซนเซอร์ซ้าย <b>สองแถวล่าง</b>คือเซนเซอร์ขวา หนึ่งจุดคือเห็นดำ 10 มิลลิวินาที เต็มคือ 10 จุด ทำ 3 รอบ และลองวิ่งข้ามจากอีกฝั่งของเส้นด้วย</li></ol>
 <h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>วิ่งครบ 1 รอบโดยไม่หลุดเส้น</li><li>บนทางตรง รถแตะเส้นแล้วกลับมาตรงได้ ไม่ส่ายแรงขึ้นเรื่อย ๆ</li></ul>
+<ul class="pass"><li>กด A แล้วขึ้น ✓</li><li>วางเส้นไว้ตรงกลาง ไฟหน้าดับ</li><li>ไฟแดงและน้ำเงินตรงตามตำแหน่ง</li><li>ไฟม่วงติดบนเส้นก้างปลาครบทั้ง 3 เส้น</li><li>ไฟไม่กะพริบเองเมื่อรถอยู่นิ่ง</li><li>โค้ดเทียบเซนเซอร์: จุดแถวบนกับแถวล่างต่างกันไม่เกิน 2 จุด ทั้ง 3 รอบ</li></ul>
 <h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>เลี้ยวหนีเส้น หรือวิ่งตรงทะลุโค้ง</td><td>ตอนกด A มีเซนเซอร์อยู่บนเส้น รถจึงจำขาวกับดำสลับกัน วางใหม่ให้เส้นอยู่ระหว่างเซนเซอร์แล้วกด A</td></tr><tr><td>ส่ายซ้ายขวาแรงบนทางตรง</td><td>เพิ่มเลขความเร็วสูงสุดอีก 200 (รถจะช้าลง) หรือลดค่า gentle ในบล็อก <code>set steering</code> จาก 8 เป็น 5</td></tr><tr><td>หลุดเส้นตรงโค้ง</td><td>เพิ่มเลขความเร็วสูงสุดอีก 200</td></tr><tr><td>รถไม่ขยับ</td><td>กลับไปเช็คกำลังเริ่มหมุนในขั้นที่ 1</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>กด A แล้วขึ้น ✗</td><td>เซนเซอร์สองตัวอ่านไม่ตรงกัน ตัวหนึ่งอยู่บนเส้น วางใหม่ให้ทั้งคู่อยู่บนพื้นขาวแล้วกด A อีกครั้ง</td></tr><tr><td>ไฟติดตลอดแม้วางเส้นไว้ตรงกลาง</td><td>เส้นกว้างกว่าช่องระหว่างเซนเซอร์ วัดความกว้างเส้นและระยะเซนเซอร์ วิธีคร่อมเส้นต้องการช่องกว้างกว่าเส้น</td></tr><tr><td>บนเส้นก้างปลา ไฟเป็นแดงหรือน้ำเงิน ไม่เป็นม่วง</td><td>เซนเซอร์ตัวหนึ่งมองไม่เห็นเส้นบาง รถจะนับก้างปลาไม่ครบในขั้นที่ 3 จดว่าเป็นเส้นไหนและไฟสีอะไร แล้วส่งให้ Claude</td></tr><tr><td>โค้ดเทียบเซนเซอร์: ฝั่งหนึ่งได้จุดน้อยกว่าอีกฝั่งมาก เช่น 10 กับ 1</td><td>เซนเซอร์ฝั่งนั้นเห็นเส้นแคบตอนรถวิ่ง แม้ไฟจะติดปกติตอนรถอยู่นิ่ง รถจะเลี้ยวไปทางนั้นไม่ได้ เช็คว่าปลอกของเซนเซอร์ตัวนั้นอยู่ครบ และเซนเซอร์ไม่เอียง</td></tr><tr><td>ช่วงไฟดับแคบ สะกิดนิดเดียวไฟติด</td><td>ช่วงไฟดับอาจไม่อยู่กลางรถ ลองวางเส้นให้ชิดเซนเซอร์อีกฝั่ง รถควรเลื่อนไปด้านข้างได้รวม 6–8 มม. ขึ้นไปก่อนไฟติด</td></tr><tr><td>ทับเส้นดำแล้วไฟไม่ติด</td><td>เทปดำบางชนิดสะท้อนแสงอินฟราเรด ลองเทปผิวด้านหรือกระดาษพิมพ์สีดำ</td></tr><tr><td>ไฟกะพริบที่ขอบเส้น</td><td>ปกติสำหรับเซนเซอร์ดิจิตอล ถ้ากะพริบตอนอยู่กลางพื้นขาว ให้เช็คพื้นว่ามีลายหรือรอยเปื้อน</td></tr></tbody></table></div>
 
-
+<p class="note">รถที่ใช้ออกแบบวัดได้: เซนเซอร์ห่างกัน 30 มม. อยู่หน้าเพลาล้อ 40 มม. เส้นหลัก 18 มม. จึงเหลือช่องข้างละ 6 มม. ในตัวจำลอง ระยะเซนเซอร์ 28 ถึง 32 มม. ให้ผลแทบไม่ต่างกัน (ได้คะแนนเต็ม 147–148 คันจาก 150) แต่ถ้าเซนเซอร์มองเส้นบางไม่เห็นเป็นบางครั้ง ได้ 117 คันจาก 150 ช่วงไฟดับ 8 มม. ได้คะแนนเต็ม 100 คันจาก 100, 6 มม. ได้ 94 คัน, 4 มม. ได้ 75 คัน และ 2 มม. ได้ 28 คัน <b>บนรถจริง:</b> เซนเซอร์ขวาที่ถอดปลอกออกได้ 0–2 จุดในโค้ดเทียบเซนเซอร์ ขณะที่ตัวซ้ายได้ 6–10 จุด รถจึงเลี้ยวขวาไม่ผ่านสักมุม เมื่อใส่ปลอกตัวขวาคืน ได้ 10 จุดทั้งสองตัว และมุมผ่านทุกจุด</p>
 <div class="result">
-<label for="s04-r">ผลการทดสอบ</label>
-<select id="s04-r" data-step="4"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s04-n" class="sr">บันทึกของขั้นที่ 4</label>
-<textarea id="s04-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
+<label for="s02-r">ผลการทดสอบ</label>
+<select id="s02-r" data-step="2"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
+<label for="s02-n" class="sr">บันทึกของขั้นที่ 2</label>
+<textarea id="s02-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น จำนวนจุดบนจอ เวลาแต่ละรอบ หรือจุดที่รถหลุด"></textarea>
 </div>
 </div>
 </section>
-<section class="step" id="step-05">
-<div class="num">5</div>
+<section class="step" id="step-03">
+<div class="num">3</div>
 <div class="body">
-<h2>โค้ง S</h2>
-<p class="need"><span>ต้องมี</span> โค้ง S แล้วตามด้วยเส้นตัดบาง 5 มม. หนึ่งเส้น</p>
-<p>ช่วงแรกของสนามแข่ง: วิ่งโค้ง S ด้วยชุดค่า curves ซึ่งเร็วที่สุดในสนาม แล้วหยุดที่เส้นตัดเส้นแรก โค้งในสนามจริงมีรัศมีประมาณ 16–18 ซม. (วัดจากแบบของผู้จัด)</p>
-<details class="code"><summary>โค้ดตัวอย่าง 5 <button type="button" class="copy" data-copy="code-05">คัดลอก</button></summary><pre id="code-05"><code>// Practise the S-curves: the first part of the competition track.
-// Stand the robot over the line before the curves. A: go. B: stop.
-// The robot follows the curves and stops at the first thin cross line.
-// A tick means it got there; then the screen shows the time in seconds.
-// Change the start power and the top speed to the numbers found with
-// examples 01 and 02. Robot leaves the line in a curve: raise the top speed
-// number by 200. The robot then drives slower.
+<h2>โค้ง S และก้างปลา</h2>
+<p class="need"><span>ต้องมี</span> สนามช่วงแรก: Start → โค้ง S → เส้นก้างปลา 3 เส้น</p>
+<p>ช่วงแรกของสนาม มีจุดตรวจ 3 จุด รวม 40 คะแนน รถใช้กฎเดียว: เซนเซอร์ข้างไหนเห็นดำ เลี้ยวไปข้างนั้นจนกลับมาขาว และเมื่อสองเซนเซอร์ดำพร้อมกันคือเส้นก้างปลา รถวิ่งตรงต่อและนับ โปรแกรมนี้หยุดที่ก้างปลาเส้นที่ 3</p>
+<details class="code"><summary>โค้ดตัวอย่าง 3 <button type="button" class="copy" data-copy="code-03">คัดลอก</button></summary><pre id="code-03"><code>// Practise the first part of the competition track: the S-curves and the
+// three thin cross lines. Stand the robot at the start. A: go. B: stop.
+// The robot stops at the third cross line. Three dots and a tick mean that
+// it counted all three; then the screen shows the time in seconds.
 tinyBot.setStartPower(22)
-tinyBot.setTopSpeed(2000)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()
@@ -347,11 +327,11 @@ input.onButtonPressed(Button.A, function () {
         basic.showIcon(IconNames.No)
         return
     }
-    tinyBot.startMission(30)
-    tinyBot.useProfile(tinyBot.Profile.Curves)
-    tinyBot.followPastCrossLines(1)
+    tinyBot.startMission(40)
+    tinyBot.driveCourse(3, "")
     if (tinyBot.lastMoveSucceeded()) {
         tinyBot.finishMission()
+        basic.pause(1500)
         basic.showIcon(IconNames.Yes)
         basic.showNumber(tinyBot.missionSeconds())
     } else {
@@ -359,364 +339,200 @@ input.onButtonPressed(Button.A, function () {
         basic.showIcon(IconNames.No)
     }
 })</code></pre></details>
-<h3>วิธีทดสอบ</h3>
-<ol><li>วางรถบนทางตรงก่อนเข้าโค้ง ให้เส้นอยู่ระหว่างเซนเซอร์</li><li>กด <b>A</b> ครั้งเดียวแล้วเอามือออก รถรอครึ่งวินาทีแล้ววิ่ง</li><li>เมื่อถึงเส้นตัด รถส่งเสียงสูงหนึ่งครั้ง หยุด แล้วจอขึ้น ✓ ตามด้วยเวลาเป็นวินาที</li><li>ทำ 5 รอบ จดเวลาและจุดที่หลุดในช่องบันทึก</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>ผ่านโค้งและหยุดที่เส้นตัด ขึ้น ✓ ครบ <b>5 รอบติดกัน</b></li><li>เวลาแต่ละรอบใกล้เคียงกัน</li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>หลุดออกด้านนอกของโค้ง</td><td>รถเร็วกว่าเลขที่ใส่ไว้ เพิ่มเลขความเร็วสูงสุดทีละ 200 จนผ่าน 5 รอบ</td></tr><tr><td>เพิ่มเลขแล้วยังหลุดที่โค้งเดิม</td><td>เพิ่มบล็อก <code>set sharp turn</code> ต่อจาก <code>use curves settings</code> โดยให้ inner ติดลบมากขึ้น เช่น outer 40 inner -25</td></tr><tr><td>ตัดเข้าด้านในของโค้ง หรือส่ายแรงในโค้ง</td><td>ลดค่า gentle ใน <code>set steering</code> หรือเพิ่มเลขความเร็วสูงสุด</td></tr><tr><td>หยุดก่อนถึงเส้นตัด</td><td>รถเห็นดำสองข้างพร้อมกันในโค้ง ให้วิ่งช้าลง และเช็คว่าเส้นกว้างไม่เกิน 18 มม.</td></tr><tr><td>วิ่งเลยเส้นตัด ไม่หยุด</td><td>เส้นตัดต้องตั้งฉากกับเส้นหลักและยาวพอให้เซนเซอร์สองตัวทับพร้อมกัน ถ้ายังเลย ให้วิ่งช้าลง</td></tr><tr><td>ขึ้น ✗</td><td>กด A ตอนเซนเซอร์อยู่บนเส้น หรือเกินเวลา 20 วินาที</td></tr></tbody></table></div>
 
-<p class="note">ในตัวจำลอง รถที่ตั้งกำลังเริ่มหมุน 22 และตั้งความเร็วสูงสุดไว้เพียง 1000: ถ้าความเร็วจริงคือ 2500 มม./วินาที รถหลุดที่โค้ง S ถ้าเป็น 1600–2000 รถผ่านโค้ง S แต่พลาดช่วงหลัง เมื่อใส่ความเร็วสูงสุดตามจริง ได้ 100 คะแนนทุกกรณี</p>
+<h3>วิธีทดสอบ</h3>
+<ol><li>วางรถที่จุด Start ให้เส้นอยู่ระหว่างเซนเซอร์ และตัวรถขนานกับเส้น</li><li>กด <b>A</b> ครั้งเดียวแล้วเอามือออก รถรอครึ่งวินาทีแล้ววิ่ง</li><li>ทุกเส้นก้างปลาที่รถนับได้: เสียงสูงหนึ่งครั้ง ไฟหน้าน้ำเงิน และจอขึ้นจุดเพิ่มหนึ่งจุดจากมุมล่างซ้าย</li><li>รถหยุดที่ก้างปลาเส้นที่ 3 จอค้าง <b>3 จุด</b> ไว้ 1.5 วินาที แล้วขึ้น ✓ ตามด้วยเวลาเป็นวินาที</li><li>ทำ 5 รอบ จดจำนวนจุดและจุดที่รถหลุดในช่องบันทึก</li></ol>
+<h3>ผ่านเมื่อ</h3>
+<ul class="pass"><li>ผ่านโค้ง S โดยไม่หลุดเส้น</li><li>ขึ้น 3 จุด หยุดที่ก้างปลาเส้นที่ 3 แล้วขึ้น ✓</li><li>ผ่านแบบนี้ <b>5 รอบติดกัน</b></li></ul>
+<h3>ถ้าไม่ผ่าน</h3>
+<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>หลุดออกด้านนอกของโค้ง</td><td>ล้อด้านในหยุดไม่ทัน เพิ่ม <b>เวลาเบรก</b> ในช่องด้านบนทีละ 15: จาก 35 เป็น 50 แล้ว 65</td></tr><tr><td>ส่ายแรง หรือหมุนขวางเส้น</td><td>ลดเวลาเบรกเป็น 20</td></tr><tr><td>จุดขึ้นกลางโค้ง รถหยุดก่อนถึงก้างปลา</td><td>สองเซนเซอร์ดำพร้อมกันในโค้ง เช็คว่าเส้นกว้างไม่เกิน 18 มม. และทำขั้นที่ 2 ซ้ำ ถ้าเส้นปกติ ลองลดกำลังช่วงโค้งเป็น 3</td></tr><tr><td>วิ่งเลยก้างปลาเส้นที่ 3 ไม่หยุด (จุดไม่ครบ 3)</td><td>รถนับเส้นก้างปลาไม่ครบ ฟังว่าเส้นไหนไม่มีเสียง แล้วเช็คเส้นนั้นด้วยขั้นที่ 2 ถ้ารถเข้าเส้นก้างปลาแบบเฉียง ลองลดกำลังช่วงโค้งเป็น 3</td></tr><tr><td>ไม่มีจุดขึ้นเลย และในขั้นที่ 2 ไฟไม่ติดบนเส้นก้างปลา</td><td>เซนเซอร์ตัวหนึ่งหรือทั้งคู่มองไม่เห็นเส้นบาง ทำโค้ดเทียบเซนเซอร์ในขั้นที่ 2 ก่อน ถ้าสองตัวเท่ากันแต่มองไม่เห็นเส้นบางทั้งคู่ ให้ข้ามขั้นนี้ แล้วในขั้นที่ 5 แก้เลข 3 ใน <code>driveCourse</code> เป็น 0 ครบสนามจะเป็น 6 จุด</td></tr><tr><td>รถไม่ออกตัว หรือค้างกลางโค้ง</td><td>กำลังเริ่มหมุนต่ำเกินไป ทำขั้นที่ 1 ใหม่ ถ้าเลขถูกแล้ว เพิ่มกำลังช่วงโค้งเป็น 8</td></tr><tr><td>ขึ้น ✗</td><td>ขึ้นทันทีหลังกด A: เซนเซอร์อยู่บนเส้นตอนกด ขึ้นหลังจากวิ่ง: เกินเวลา 40 วินาที หรือรถไม่ได้นับครบ 3 เส้น</td></tr></tbody></table></div>
+
+<p class="note">ในตัวจำลอง รถ 100 คันที่ตรงกับค่าที่วัดจากรถจริง ได้คะแนนเต็ม 97 คันที่เวลาเบรก 20, 100 คันที่ 35 และ 50, 97 คันที่ 65 กำลังช่วงโค้ง 3, 5 และ 8 ได้ 100 คันเท่ากัน ยังไม่รู้ว่ามอเตอร์จริงตอบสนองต่อการเบรกสั้น 35 มิลลิวินาทีเหมือนในตัวจำลองหรือไม่ ขั้นนี้คือการทดสอบข้อนั้น</p>
+<div class="result">
+<label for="s03-r">ผลการทดสอบ</label>
+<select id="s03-r" data-step="3"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
+<label for="s03-n" class="sr">บันทึกของขั้นที่ 3</label>
+<textarea id="s03-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น จำนวนจุดบนจอ เวลาแต่ละรอบ หรือจุดที่รถหลุด"></textarea>
+</div>
+</div>
+</section>
+<section class="step" id="step-04">
+<div class="num">4</div>
+<div class="body">
+<h2>ช่วงมุมทั้งชุด</h2>
+<p class="need"><span>ต้องมี</span> สนามช่วงหลัง: หลังก้างปลา → เส้นประ → 6 มุม → Finish (ระยะอยู่ในตารางด้านล่าง)</p>
+<p>ครึ่งหลังของสนาม มีจุดตรวจ 3 จุด รวม 60 จาก 100 คะแนน ลำดับมุมคือ ซ้าย ขวา ซ้าย ซ้ายที่สามแยก ขวา ซ้าย ในช่วงนี้เซนเซอร์ที่เห็นดำก่อนเป็นเจ้าของการเลี้ยวจนจบ มุมฉากและสามแยกจึงเลี้ยวด้วยวิธีเดียวกัน และรถนับมุมเองเพื่อหยุดหลังมุมที่ 6</p>
+<details class="code"><summary>โค้ดตัวอย่าง 4 <button type="button" class="copy" data-copy="code-04">คัดลอก</button></summary><pre id="code-04"><code>// Practise the corners: the competition track from after the three cross
+// lines to the finish. Stand the robot over the line after the last cross
+// line, facing the dashes. A: go. B: stop.
+// The six corners are: left, right, left, left (the T-junction), right, left.
+// The screen shows one dot for every corner. Six dots and a tick mean that
+// everything worked.
+// To start at a later corner, shorten the list: "LRL" are the last three.
+let corners = "LRLLRL"
+tinyBot.setStartPower(22)
+tinyBot.setSignals(true)
+input.onButtonPressed(Button.B, function () {
+    tinyBot.emergencyStop()
+})
+input.onButtonPressed(Button.A, function () {
+    // Time for the finger to leave the button
+    basic.pause(500)
+    tinyBot.reset()
+    tinyBot.learnWhite()
+    if (!(tinyBot.whiteLearned())) {
+        basic.showIcon(IconNames.No)
+        return
+    }
+    tinyBot.startMission(60)
+    tinyBot.driveCourse(0, corners)
+    if (tinyBot.lastMoveSucceeded()) {
+        tinyBot.finishMission()
+        basic.pause(1500)
+        basic.showIcon(IconNames.Yes)
+    } else {
+        tinyBot.emergencyStop()
+        basic.showIcon(IconNames.No)
+    }
+})</code></pre></details>
+
+<h3>วิธีทดสอบ</h3>
+<ol><li>วางรถบนเส้นหลังก้างปลาเส้นสุดท้าย หันหน้าไปทางเส้นประ กด <b>A</b></li><li>ทุกมุมที่รถนับได้: เสียงต่ำหนึ่งครั้ง ไฟหน้าแดง และจอขึ้นจุดเพิ่มหนึ่งจุด</li><li>หลังมุมที่ 6 รถวิ่งต่ออีก 3 วินาทีแล้วหยุดเอง จอค้าง <b>6 จุด</b> ไว้ 1.5 วินาที แล้วขึ้น ✓</li><li>ซ้อมเฉพาะมุมท้าย ๆ: แก้ <code>corners = "LRLLRL"</code> ให้สั้นลงโดยตัดตัวหน้าออก เช่น <code>"LRL"</code> คือ 3 มุมสุดท้าย (สามแยก ขวา ซ้าย) แล้ววางรถบนทางตรงก่อนถึงมุมแรกในรายการ</li><li>ทำ 5 รอบ จดจำนวนจุดและมุมที่รถพลาดในช่องบันทึก</li></ol>
+<h3>ผ่านเมื่อ</h3>
+<ul class="pass"><li>เลี้ยวถูกทางครบ 6 มุม และที่สามแยกเลี้ยวเข้าเส้นแยก ไม่ไปทางตัน</li><li>ขึ้น 6 จุด รถหยุดเอง แล้วขึ้น ✓</li><li>ผ่านแบบนี้ <b>5 รอบติดกัน</b></li></ul>
+<h3>ถ้าไม่ผ่าน</h3>
+<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>วิ่งเลยมุมไปตรง ๆ หรือไปทางตันที่สามแยก</td><td>ล้อด้านในหยุดไม่ทัน เพิ่ม <b>เวลาเบรก</b> ทีละ 15: จาก 35 เป็น 50 แล้ว 65</td></tr><tr><td>เลี้ยวด้านหนึ่งผ่านทุกมุม อีกด้านไม่ผ่านเลย: หันไปได้นิดหนึ่งแล้ววิ่งออก</td><td>เซนเซอร์ฝั่งที่ไม่ผ่านเห็นเส้นแคบกว่าอีกตัว กลับไปทำโค้ดเทียบเซนเซอร์ในขั้นที่ 2 การเพิ่มเวลาเบรกหรือกำลังไม่ช่วยกรณีนี้</td></tr><tr><td>เลี้ยวแล้วหมุนเลยเส้นใหม่ หรือส่ายหลายครั้งหลังมุม</td><td>ลดกำลังช่วงมุมเป็น 2 ถ้ายังส่าย ลดเวลาเบรกเป็น 20</td></tr><tr><td>ค้างตอนเลี้ยว ล้อนอกไม่มีแรง</td><td>รถเพิ่มกำลังเองเมื่อเลี้ยวนานเกิน 1.2 วินาที ถ้าค้างบ่อย เพิ่มกำลังช่วงมุมเป็น 5</td></tr><tr><td>เลี้ยวถูกทางทั้งหมด แต่จุดไม่ครบ 6 และรถไม่หยุดเอง</td><td>มุมที่รถเลี้ยวเสร็จเร็วกว่า 0.25 วินาทีไม่ถูกนับ ไม่เสียคะแนน กด B เพื่อหยุด จดจำนวนจุดแล้วส่งให้ Claude</td></tr><tr><td>จุดเกิน 6 หรือรถหยุดก่อนถึง Finish</td><td>รถนับการแตะเส้นนาน ๆ บนทางตรงเป็นมุม มักเกิดเมื่อรถส่าย ลดเวลาเบรกเป็น 20 และจดว่าจุดที่เกินขึ้นตรงช่วงไหน</td></tr><tr><td>หลงทางในช่วงเส้นประ</td><td>ตั้งรถให้ตรงก่อนเข้าเส้นประ และเช็คค่า <code>set trim</code> เพราะช่วงเส้นประรถวิ่งตรงโดยไม่มีเส้นนำ</td></tr><tr><td>ขึ้น ✗</td><td>ขึ้นทันทีหลังกด A: เซนเซอร์อยู่บนเส้นตอนกด ขึ้นหลังจากวิ่ง: ครบ 60 วินาทีก่อนนับมุมครบ</td></tr></tbody></table></div>
+<h3>ระยะในสนามจริง (คำนวณจากแบบของผู้จัด)</h3><div class="scroll num-col"><table><thead><tr><th>ช่วง</th><th>ระยะ</th><th>จบด้วย</th></tr></thead><tbody>
+<tr><td>ก้างปลาเส้นสุดท้ายถึงปลายเส้น</td><td>10 ซม.</td><td>เส้นประ</td></tr>
+<tr><td>เส้นประ: ช่อง 2 ซม. สลับเส้น 2 ซม. สองท่อน</td><td>10 ซม.</td><td>ทางตรง</td></tr>
+<tr><td>ทางตรงหลังเส้นประ</td><td>8 ซม.</td><td>มุม 1 ซ้าย</td></tr>
+<tr><td>มุม 1 ถึง 2</td><td>28 ซม.</td><td>มุม 2 ขวา</td></tr>
+<tr><td>มุม 2 ถึง 3</td><td>30 ซม.</td><td>มุม 3 ซ้าย</td></tr>
+<tr><td>มุม 3 ถึงสามแยก</td><td>21 ซม.</td><td>มุม 4 ซ้าย เส้นเดิมยาวต่ออีก 10 ซม. เป็นทางตัน</td></tr>
+<tr><td>มุม 4 ถึง 5</td><td>17 ซม.</td><td>มุม 5 ขวา</td></tr>
+<tr><td>มุม 5 ถึง 6</td><td>49 ซม.</td><td>มุม 6 ซ้าย</td></tr>
+<tr><td>มุม 6 ถึงเส้นชัย</td><td>31 ซม.</td><td>Finish</td></tr>
+</tbody></table></div>
+<p class="note">ในตัวจำลอง เวลาเบรกที่ยาวขึ้นทำให้รถนับจุดผิดบ่อยขึ้น (นับครบ 9 จุดทั้งสนาม: 96 คันจาก 100 ที่เวลาเบรก 35, 92 คันที่ 50, 80 คันที่ 65) จึงเพิ่มเวลาเบรกเฉพาะเมื่อรถวิ่งเลยมุมจริง</p>
+<div class="result">
+<label for="s04-r">ผลการทดสอบ</label>
+<select id="s04-r" data-step="4"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
+<label for="s04-n" class="sr">บันทึกของขั้นที่ 4</label>
+<textarea id="s04-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น จำนวนจุดบนจอ เวลาแต่ละรอบ หรือจุดที่รถหลุด"></textarea>
+</div>
+</div>
+</section>
+<section class="step" id="step-05">
+<div class="num">5</div>
+<div class="body">
+<h2>ทั้งสนาม</h2>
+<p class="need"><span>ต้องมี</span> สนามเต็ม ขั้นที่ 3 และ 4 ผ่านแล้ว</p>
+<p>โปรแกรมแข่ง: บล็อกเดียววิ่งทั้งสนาม ผ่านโค้ง S นับก้างปลา 3 เส้น แล้วเลี้ยว 6 มุม และหยุดเองหลังเส้นชัย กติกาให้ใช้สวิตช์เดียว โปรแกรมนี้จึง<b>ออกตัวเองเมื่อเปิดสวิตช์ของรถ</b> ไม่ต้องกดปุ่ม</p>
+<details class="code"><summary>โค้ดตัวอย่าง 5 <button type="button" class="copy" data-copy="code-05">คัดลอก</button></summary><pre id="code-05"><code>// The whole competition track with one block.
+// The rules allow one switch only, so the robot starts by itself. Stand it
+// at the start, over the line, with the line between the two sensors, and
+// switch it on: half a second later it drives.
+// B: stop. A: drive again without switching off, for practice.
+// Switch the robot off before you download a program: it drives as soon as
+// the program starts.
+//
+// Track: S-curves, three thin cross lines, a dashed line, then six corners:
+// left, right, left, left (the T-junction), right, left. Then the finish.
+// The screen shows one dot for every cross line and every corner: 9 dots.
+//
+// 22 is the weakest power that moves this robot. Change it to the number
+// found with example 01.
+function run() {
+    if (running) {
+        return
+    }
+    running = true
+    // Time for the hand to leave the switch
+    basic.pause(500)
+    basic.clearScreen()
+    tinyBot.learnWhite()
+    if (tinyBot.whiteLearned()) {
+        tinyBot.startMission(90)
+        tinyBot.driveCourse(3, "LRLLRL")
+        tinyBot.finishMission()
+    } else {
+        basic.showIcon(IconNames.No)
+    }
+    running = false
+}
+let running = false
+tinyBot.setStartPower(22)
+tinyBot.setSignals(true)
+input.onButtonPressed(Button.B, function () {
+    tinyBot.emergencyStop()
+})
+input.onButtonPressed(Button.A, function () {
+    run()
+})
+run()</code></pre></details>
+
+<h3>วิธีทดสอบ</h3>
+<ol><li><b>ปิดสวิตช์ของรถก่อนดาวน์โหลดโปรแกรมนี้</b> และถอดสาย USB ก่อนวางรถ เพราะรถออกตัวทันทีที่โปรแกรมเริ่ม</li><li>ปิดสวิตช์อยู่ วางรถที่จุด Start ให้เส้นอยู่ระหว่างเซนเซอร์ และตัวรถขนานกับเส้น</li><li><b>เปิดสวิตช์ของรถ</b>แล้วเอามือออก รถรอครึ่งวินาที เรียนรู้พื้นขาว แล้ววิ่งทั้งสนามเอง</li><li>ตอนซ้อม ไม่ต้องปิดเปิดสวิตช์ทุกรอบ: วางรถที่ Start แล้วกด <b>A</b> รถวิ่งอีกรอบ</li><li>จอขึ้นจุดเพิ่มทีละจุดจากมุมล่างซ้ายไปทางขวา แถวล่างครบ 5 จุดแล้วขึ้นแถวถัดไป ครบสนามคือ <b>9 จุด</b>: ก้างปลา 3 และมุม 6</li><li>ดูจุดตอนรถพ้นก้างปลา: ต้องเป็น 3 จุดพอดี</li><li>รถหยุดเองหลังมุมที่ 6 จุดบนจอค้างไว้ให้นับ กด <b>B</b> เมื่อต้องการหยุดฉุกเฉิน</li><li>ทำ 5 รอบ จับเวลา แล้วจดเวลา จำนวนจุด และจุดที่พลาดของแต่ละรอบ</li></ol>
+<h3>ผ่านเมื่อ</h3>
+<ul class="pass"><li>ผ่านจุดตรวจครบ 6 จุด</li><li>จอขึ้น 9 จุด และรถหยุดเองหลังเส้นชัย</li><li>ผ่านแบบนี้ <b>5 รอบติดกัน</b></li></ul>
+<h3>ถ้าไม่ผ่าน</h3>
+<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>เปิดสวิตช์แล้วขึ้น ✗ ไม่วิ่ง</td><td>เซนเซอร์อยู่บนเส้นตอนเปิดสวิตช์ วางใหม่ให้เส้นอยู่ระหว่างเซนเซอร์ แล้วกด A หรือปิดเปิดสวิตช์อีกครั้ง</td></tr><tr><td>เปิดสวิตช์แล้วรถขยับตอนมือยังจับอยู่</td><td>เพิ่มเวลารอ: แก้ <code>basic.pause(500)</code> ในโค้ดเป็น 1000</td></tr><tr><td>พ้นก้างปลาแล้วจุดบนจอไม่ใช่ 3 จุด</td><td>กลับไปขั้นที่ 3 น้อยกว่า 3 คือนับเส้นก้างปลาไม่ครบ มากกว่า 3 คือนับเกินในโค้ง S</td></tr><tr><td>พลาดในโค้ง S</td><td>กลับไปขั้นที่ 3</td></tr><tr><td>พลาดที่มุมหรือสามแยก</td><td>กลับไปขั้นที่ 4 แล้วย่อรายการมุมให้เริ่มที่มุมที่พลาด</td></tr><tr><td>ผ่านเส้นชัยแล้วรถไม่หยุด (จุดไม่ครบ 9)</td><td>ไม่เสียคะแนน ผ่านจุดตรวจที่ 6 แล้วจับรถได้เลย จดจำนวนจุดไว้</td></tr><tr><td>รถหยุดก่อนถึงเส้นชัย</td><td>ถ้าจุดครบ 9 แล้ว: รถนับมุมเกิน ดูขั้นที่ 4 ถ้าครบ 90 วินาที: เป็นเวลาจำกัดของโปรแกรม ดูว่ารถเสียเวลาที่ช่วงไหน</td></tr></tbody></table></div>
+
+<p class="note">ในตัวจำลอง รถ 150 คันที่ตรงกับค่าที่วัดจากรถจริง ได้ 100 คะแนนและหยุดเองทั้ง 150 คัน ใช้ประมาณ 35 วินาที เมื่อจงใจใส่ค่าคลาดเคลื่อน: มอเตอร์ตอบสนองช้ากว่าที่วัด 1.5 เท่า ได้ 126 คัน รถเร็วกว่าที่วัด 25% ได้ 148 คัน เซนเซอร์มองกว้าง 6 มม. ได้ 139 คัน <b>บนรถจริง</b> (25 ธันวาคม 2026): โปรแกรมนี้วิ่งผ่านทั้งสนามด้วยค่าเริ่มต้น และรถหยุดเองหลังเส้นชัย หลังจากแก้เซนเซอร์ขวาตามขั้นที่ 2 ยังไม่มีผลของการวิ่งซ้ำ 5 รอบ</p>
 <div class="result">
 <label for="s05-r">ผลการทดสอบ</label>
 <select id="s05-r" data-step="5"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
 <label for="s05-n" class="sr">บันทึกของขั้นที่ 5</label>
-<textarea id="s05-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
+<textarea id="s05-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น จำนวนจุดบนจอ เวลาแต่ละรอบ หรือจุดที่รถหลุด"></textarea>
 </div>
 </div>
 </section>
 <section class="step" id="step-06">
 <div class="num">6</div>
 <div class="body">
-<h2>เส้นตัดและมุมฉาก</h2>
-<p class="need"><span>ต้องมี</span> ทางตรง → เส้นตัดบาง 1 เส้น → มุมฉากเลี้ยวซ้าย</p>
-<p>รถแยกเส้นตัดบางออกจากมุมฉากได้: เซนเซอร์สองตัวดำพร้อมกันช่วงสั้นคือเส้นตัด ส่วนเซนเซอร์ด้านที่บอกไว้ดำนานกว่าคือมุม แล้วรถหมุนจนเซนเซอร์เจอเส้นใหม่</p>
-<details class="code"><summary>โค้ดตัวอย่าง 6 <button type="button" class="copy" data-copy="code-06">คัดลอก</button></summary><pre id="code-06"><code>// Practise the pieces of the track one at a time.
-// A: follow past one cross line, then turn left at the next corner.
-// B: turn left into a side line of a line that goes on (T-junction).
-// Change the start power and the top speed to the numbers found with
-// examples 01 and 02.
-tinyBot.setStartPower(22)
-tinyBot.setTopSpeed(2000)
-tinyBot.setSignals(true)
-input.onButtonPressed(Button.A, function () {
-    tinyBot.reset()
-    tinyBot.learnWhite()
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    tinyBot.followPastCrossLines(1)
-    tinyBot.turnAtCorner(tinyBot.Turn.Left)
-    tinyBot.followFor(500)
-    if (tinyBot.lastMoveSucceeded()) {
-        basic.showIcon(IconNames.Yes)
-    } else {
-        basic.showIcon(IconNames.No)
-    }
-})
-input.onButtonPressed(Button.B, function () {
-    tinyBot.reset()
-    tinyBot.learnWhite()
-    tinyBot.useProfile(tinyBot.Profile.Junction)
-    tinyBot.turnAtSideLine(tinyBot.Turn.Left)
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    tinyBot.followFor(500)
-    if (tinyBot.lastMoveSucceeded()) {
-        basic.showIcon(IconNames.Yes)
-    } else {
-        basic.showIcon(IconNames.No)
-    }
-})</code></pre></details>
+<h2>จุดหยุดและความเร็ว</h2>
+<p class="need"><span>ต้องมี</span> ขั้นที่ 5 ผ่าน 5 รอบติดกันแล้ว</p>
+<p>ขั้นนี้ไม่บังคับ ตามกติกา ผ่านจุดตรวจที่ 6 แล้วจับรถได้เลย ขั้นนี้ปรับให้รถหยุดตรงกรอบ Finish และลดเวลาโดยไม่เสียคะแนน ใช้โค้ดของขั้นที่ 5</p>
+
+
 <h3>วิธีทดสอบ</h3>
-<ol><li>วางรถก่อนถึงเส้นตัด ให้เส้นอยู่ระหว่างเซนเซอร์ กด <b>A</b></li><li>ฟังเสียง: เสียงสูงและไฟน้ำเงินคือเส้นตัด เสียงต่ำและไฟแดงคือเหตุการณ์อื่น</li><li>รถต้องผ่านเส้นตัด เลี้ยวซ้ายที่มุม วิ่งต่อครึ่งวินาที แล้วหยุดและขึ้น ✓</li><li>เปลี่ยน <code>Turn.Left</code> ในส่วนของปุ่ม A เป็น <code>Turn.Right</code> แล้วทดสอบมุมขวาด้วย</li></ol>
+<ol><li>จดค่าทั้งหมดที่ผ่านขั้นที่ 5 ไว้เป็น<b>ค่าปลอดภัย</b> และเก็บไฟล์ .hex ของค่านั้นไว้</li><li><b>จุดหยุด:</b> ค่าอัตโนมัติคือรถวิ่งต่อหลังมุมที่ 6 นานเท่ากับที่ใช้วิ่งผ่านช่องก้างปลา 3 ช่อง ดูว่ารถหยุดก่อนหรือเลยกรอบ Finish เท่าไร</li><li>ใส่ <b>2500</b> ในช่อง <b>วิ่งต่อหลังมุมสุดท้าย</b> ด้านบน คัดลอกโค้ดขั้นที่ 5 ใหม่ แล้วลอง</li><li>รถหยุดเลยกรอบ ลดทีละ 200 รถหยุดก่อนถึงกรอบ เพิ่มทีละ 200 จนหยุดในกรอบ (200 เลื่อนจุดหยุดราว 2.5 ซม. ในตัวจำลอง)</li><li><b>ความเร็ว:</b> เพิ่มกำลังช่วงโค้งจาก 5 เป็น 8 แล้ววิ่ง 5 รอบ ถ้าพลาดแม้รอบเดียว กลับไปใช้ 5</li><li>ไม่ต้องเพิ่มกำลังช่วงมุม ช่วงมุมมีคะแนน 60 จาก 100</li></ol>
 <h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>มีเสียงสูงหนึ่งครั้งที่เส้นตัด</li><li>เลี้ยวแล้วคร่อมเส้นใหม่ได้ ทั้งมุมซ้ายและมุมขวา</li><li>ขึ้น ✓ 5 รอบติดกัน</li></ul>
+<ul class="pass"><li>รถหยุดในกรอบ Finish 5 รอบติดกัน และยังขึ้น 9 จุด</li><li>มีไฟล์ค่าปลอดภัยสำรองไว้</li></ul>
 <h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>วิ่งเลยมุม ไม่เลี้ยว</td><td>รถผ่านเส้นเร็วจนเซนเซอร์ดำไม่ถึง 60 ms เพิ่มเลขความเร็วสูงสุด หรือลด <code>set long touch time</code> เป็น 40</td></tr><tr><td>เลี้ยวที่เส้นตัด (เห็นเส้นตัดเป็นมุม)</td><td>เพิ่ม <code>set long touch time</code> เป็น 80</td></tr><tr><td>เลี้ยวแล้วเลยเส้นใหม่</td><td>ลด <code>set turn speed</code> ทีละ 3</td></tr><tr><td>ไม่มีเสียงที่เส้นตัด</td><td>รถเร็วเกินไป หรือเส้นตัดไม่ตั้งฉาก ให้วิ่งช้าลง</td></tr><tr><td>ขึ้น ✗</td><td>เกินเวลา 8 วินาทีก่อนเจอมุม ดูว่ารถไปหยุดตรงไหน</td></tr></tbody></table></div>
-
-
+<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>ตำแหน่งหยุดแต่ละรอบต่างกัน</td><td>เป็นปกติ ในตัวจำลอง รถต่างคันหยุดกระจายกันราว 15 ถึง 20 ซม. เลือกเวลาที่ทำให้จุดหยุดโดยมากอยู่กลางกรอบ</td></tr><tr><td>ลดเวลาแล้วรถหยุดก่อนถึงเส้นชัย</td><td>อย่าใส่ต่ำกว่า 2000 จนกว่าจะเห็นว่ารถผ่านจุดตรวจที่ 6 ก่อนหยุดทุกรอบ</td></tr><tr><td>เพิ่มกำลังแล้วเริ่มหลุดโค้ง หรือจุดไม่ครบ</td><td>กลับไปใช้ค่าปลอดภัย</td></tr></tbody></table></div>
+<h3>ผลในตัวจำลองของเวลาวิ่งต่อ</h3><div class="scroll num-col"><table><thead><tr><th>วิ่งต่อหลังมุมสุดท้าย (ms)</th><th>ได้ 100 คะแนน (จาก 100 คัน)</th><th>จุดหยุดกลาง เทียบกับเส้นชัย</th><th>รถ 8 ใน 10 คันหยุดในช่วง</th></tr></thead><tbody><tr><td>อัตโนมัติ (ไม่ใส่ค่า)</td><td>100</td><td>เลย 22 ซม.</td><td>เลย 13 ถึง 30 ซม.</td></tr><tr><td>3000</td><td>100</td><td>เลย 12 ซม.</td><td>เลย 4 ถึง 26 ซม.</td></tr><tr><td>2500</td><td>100</td><td>เลย 6 ซม.</td><td>ก่อนถึง 2 ถึงเลย 17 ซม.</td></tr><tr><td>2000</td><td>100</td><td>ก่อนถึง 1 ซม.</td><td>ก่อนถึง 6 ถึงเลย 8 ซม.</td></tr><tr><td>1500</td><td>98</td><td>ก่อนถึง 7 ซม.</td><td>ก่อนถึง 12 ถึง 1 ซม.</td></tr><tr><td>1000</td><td>60</td><td>ก่อนถึง 14 ซม.</td><td>ก่อนถึง 18 ถึง 10 ซม.</td></tr></tbody></table></div>
+<p class="note">ตารางนี้มาจากตัวจำลอง ซึ่งวางเส้นชัยไว้ 31 ซม. หลังมุมที่ 6 และก่อนถึงจุด Start 9 ซม. ตำแหน่งกรอบ Finish ของสนามจริงให้ดูจากสนาม เวลาที่ต่างกัน 200 มิลลิวินาทีเลื่อนจุดหยุดราว 2.5 ซม. ในตัวจำลอง กำลังช่วงโค้ง 8 ได้คะแนนเต็ม 100 คันจาก 100 และเร็วขึ้น 3 วินาที (32 วินาที) กำลัง 12 ช่วงโค้งกับ 6 ช่วงมุม ได้ 98 คัน (28 วินาที) ส่วน 12 กับ 10 ได้เพียง 87 คัน</p>
 <div class="result">
 <label for="s06-r">ผลการทดสอบ</label>
 <select id="s06-r" data-step="6"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
 <label for="s06-n" class="sr">บันทึกของขั้นที่ 6</label>
-<textarea id="s06-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
-</div>
-</div>
-</section>
-<section class="step" id="step-07">
-<div class="num">7</div>
-<div class="body">
-<h2>สามแยก</h2>
-<p class="need"><span>ต้องมี</span> เส้นตรงที่ยาวต่อไป และมีเส้นแยกออกทางซ้าย เส้นช่วงนี้ต้องไม่ขาด</p>
-<p>ที่สามแยก เส้นเดิมยาวต่อไปเป็นทางตัน รถจึงเกาะขอบเส้นด้านขวา ปล่อยเซนเซอร์ซ้ายว่างไว้คอยจับเส้นแยก แล้วหมุนเข้า ใช้โค้ดเดียวกับขั้นที่ 6 แต่กดปุ่ม B</p>
-<details class="code"><summary>โค้ดตัวอย่าง 7 <button type="button" class="copy" data-copy="code-07">คัดลอก</button></summary><pre id="code-07"><code>// Practise the pieces of the track one at a time.
-// A: follow past one cross line, then turn left at the next corner.
-// B: turn left into a side line of a line that goes on (T-junction).
-// Change the start power and the top speed to the numbers found with
-// examples 01 and 02.
-tinyBot.setStartPower(22)
-tinyBot.setTopSpeed(2000)
-tinyBot.setSignals(true)
-input.onButtonPressed(Button.A, function () {
-    tinyBot.reset()
-    tinyBot.learnWhite()
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    tinyBot.followPastCrossLines(1)
-    tinyBot.turnAtCorner(tinyBot.Turn.Left)
-    tinyBot.followFor(500)
-    if (tinyBot.lastMoveSucceeded()) {
-        basic.showIcon(IconNames.Yes)
-    } else {
-        basic.showIcon(IconNames.No)
-    }
-})
-input.onButtonPressed(Button.B, function () {
-    tinyBot.reset()
-    tinyBot.learnWhite()
-    tinyBot.useProfile(tinyBot.Profile.Junction)
-    tinyBot.turnAtSideLine(tinyBot.Turn.Left)
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    tinyBot.followFor(500)
-    if (tinyBot.lastMoveSucceeded()) {
-        basic.showIcon(IconNames.Yes)
-    } else {
-        basic.showIcon(IconNames.No)
-    }
-})</code></pre></details>
-<h3>วิธีทดสอบ</h3>
-<ol><li>วางรถก่อนถึงสามแยกอย่างน้อย 15 ซม. ให้เส้นอยู่ระหว่างเซนเซอร์</li><li>กด <b>B</b>: รถวิ่งช้าด้วยชุดค่า junction เลี้ยวซ้ายเข้าเส้นแยก วิ่งต่อครึ่งวินาที แล้วหยุดและขึ้น ✓</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>เลี้ยวเข้าเส้นแยก ไม่วิ่งต่อไปทางตัน</li><li>ขึ้น ✓ 5 รอบติดกัน</li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>วิ่งเลยเส้นแยกไปทางตัน</td><td>เช็คว่าเส้นช่วงก่อนถึงสามแยกไม่ขาด และใช้ชุดค่า junction ถ้ายังเลย ให้ลด <code>set long touch time</code> เป็น 40</td></tr><tr><td>เลี้ยวก่อนถึงเส้นแยก</td><td>เพิ่ม <code>set long touch time</code> เป็น 80</td></tr><tr><td>หมุนแล้วเลยเส้นแยก</td><td>ลด <code>set turn speed</code> ทีละ 3</td></tr><tr><td>ส่ายมากตอนเกาะขอบเส้น</td><td>เพิ่มเลขความเร็วสูงสุดอีก 200</td></tr></tbody></table></div>
-
-
-<div class="result">
-<label for="s07-r">ผลการทดสอบ</label>
-<select id="s07-r" data-step="7"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s07-n" class="sr">บันทึกของขั้นที่ 7</label>
-<textarea id="s07-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
-</div>
-</div>
-</section>
-<section class="step" id="step-08">
-<div class="num">8</div>
-<div class="body">
-<h2>ซ้อมช่วงมุมทั้งชุด</h2>
-<p class="need"><span>ต้องมี</span> สนามซ้อม: เส้นขาด → 6 จุดเลี้ยว → เส้นชัย (ระยะอยู่ในตารางด้านล่าง)</p>
-<p>ครึ่งหลังของสนามแข่ง ซึ่งมีจุดตรวจ 3 จุด รวม 60 จาก 100 คะแนน: เส้นขาด แล้วเลี้ยว ซ้าย ขวา ซ้าย ซ้ายเข้าเส้นแยกที่สามแยก ขวา ซ้าย จนถึงเส้นชัย โปรแกรมนี้บอกเลขจุดเลี้ยวที่พลาด</p>
-<details class="code"><summary>โค้ดตัวอย่าง 8 <button type="button" class="copy" data-copy="code-08">คัดลอก</button></summary><pre id="code-08"><code>// Practise the corners: the competition track from after the three cross
-// lines to the finish. Stand the robot over the line after the last cross
-// line, facing the dashes. A: go. B: stop.
-// The six turns are: 1 left, 2 right, 3 left, 4 left into the side line at
-// the T-junction, 5 right, 6 left.
-// To start at a later turn, set firstTurn and stand the robot on the
-// straight before it. For a small practice track, set lastTurn: the robot
-// stops shortly after that turn.
-// A tick means everything worked. A number is the turn where the robot
-// failed (7 = the last straight).
-// Change the start power and the top speed to the numbers found with
-// examples 01 and 02.
-let firstTurn = 1
-let lastTurn = 6
-let step = 0
-let ok = false
-tinyBot.setStartPower(22)
-tinyBot.setTopSpeed(2000)
-tinyBot.setSignals(true)
-input.onButtonPressed(Button.B, function () {
-    tinyBot.emergencyStop()
-})
-input.onButtonPressed(Button.A, function () {
-    // Time for the finger to leave the button
-    basic.pause(500)
-    basic.clearScreen()
-    tinyBot.reset()
-    tinyBot.learnWhite()
-    if (!(tinyBot.whiteLearned())) {
-        basic.showIcon(IconNames.No)
-        return
-    }
-    ok = true
-    tinyBot.startMission(60)
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    // Turn 1: after the dashes
-    if (ok &amp;&amp; firstTurn &lt;= 1 &amp;&amp; lastTurn &gt;= 1) {
-        step = 1
-        tinyBot.turnAtCorner(tinyBot.Turn.Left)
-        ok = tinyBot.lastMoveSucceeded()
-    }
-    if (ok &amp;&amp; firstTurn &lt;= 2 &amp;&amp; lastTurn &gt;= 2) {
-        step = 2
-        tinyBot.turnAtCorner(tinyBot.Turn.Right)
-        ok = tinyBot.lastMoveSucceeded()
-    }
-    if (ok &amp;&amp; firstTurn &lt;= 3 &amp;&amp; lastTurn &gt;= 3) {
-        step = 3
-        tinyBot.turnAtCorner(tinyBot.Turn.Left)
-        ok = tinyBot.lastMoveSucceeded()
-    }
-    // Turn 4: the line goes on to a dead end, the track turns left
-    if (ok &amp;&amp; firstTurn &lt;= 4 &amp;&amp; lastTurn &gt;= 4) {
-        step = 4
-        tinyBot.useProfile(tinyBot.Profile.Junction)
-        tinyBot.turnAtSideLine(tinyBot.Turn.Left)
-        ok = tinyBot.lastMoveSucceeded()
-        tinyBot.useProfile(tinyBot.Profile.Careful)
-    }
-    if (ok &amp;&amp; firstTurn &lt;= 5 &amp;&amp; lastTurn &gt;= 5) {
-        step = 5
-        tinyBot.turnAtCorner(tinyBot.Turn.Right)
-        ok = tinyBot.lastMoveSucceeded()
-    }
-    if (ok &amp;&amp; firstTurn &lt;= 6 &amp;&amp; lastTurn &gt;= 6) {
-        step = 6
-        tinyBot.turnAtCorner(tinyBot.Turn.Left)
-        ok = tinyBot.lastMoveSucceeded()
-    }
-    if (ok &amp;&amp; lastTurn &gt;= 6) {
-        // into the finish, as in the competition program
-        step = 7
-        tinyBot.useProfile(tinyBot.Profile.Straight)
-        tinyBot.followFor(2200)
-    } else if (ok) {
-        tinyBot.followFor(600)
-    }
-    if (ok) {
-        tinyBot.finishMission()
-        basic.showIcon(IconNames.Yes)
-    } else {
-        tinyBot.emergencyStop()
-        basic.showNumber(step)
-    }
-})</code></pre></details>
-<h3>วิธีทดสอบ</h3>
-<ol><li>วางรถบนเส้นหลังเส้นตัดเส้นสุดท้าย หันหน้าไปทางเส้นขาด กด <b>A</b></li><li>จอขึ้น ✓ เมื่อผ่านครบ หรือขึ้นเลขจุดเลี้ยวที่พลาด (7 คือทางตรงสุดท้าย)</li><li>ถ้าพื้นที่ซ้อมเล็ก ให้ตั้ง <code>lastTurn</code> เป็นจุดเลี้ยวสุดท้ายที่มีในสนามซ้อม</li><li>ถ้าพลาดที่จุดเดิมซ้ำ ให้ตั้ง <code>firstTurn</code> เป็นเลขนั้น วางรถบนทางตรงก่อนถึงจุดนั้น แล้วซ้อมเฉพาะจุด</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>ขึ้น ✓ 5 รอบติดกัน</li><li>ผ่านช่วงสั้นสองช่วงได้: 8 ซม. ก่อนจุดเลี้ยว 1 และ 17 ซม. ระหว่างจุดเลี้ยว 4 กับ 5</li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>ขึ้นเลข 1, 2, 3, 5 หรือ 6</td><td>มุมฉากจุดนั้นหรือจุดก่อนหน้าพลาด ใช้ตารางของขั้นที่ 6</td></tr><tr><td>ขึ้นเลข 4</td><td>สามแยกพลาด ใช้ตารางของขั้นที่ 7</td></tr><tr><td>หลงทางในช่วงเส้นขาด</td><td>ตั้งรถให้ตรงก่อนเข้าเส้นขาด และเช็คค่า <code>set trim</code> เพราะช่วงเส้นขาดรถวิ่งตรงโดยไม่มีเส้นนำ</td></tr><tr><td>พลาดจุดเลี้ยว 1 เป็นประจำ</td><td>ทางตรงก่อนจุดนี้ยาวเพียง 8 ซม. รถต้องตรงตั้งแต่ออกจากเส้นขาด ลองเพิ่มเลขความเร็วสูงสุด</td></tr><tr><td>พลาดจุดเลี้ยว 5 เป็นประจำ</td><td>ช่วงจากจุดเลี้ยว 4 ยาว 17 ซม. ถ้ารถยังส่ายจากการหมุน ให้ลด <code>set turn speed</code></td></tr></tbody></table></div>
-<h3>ระยะในสนามจริง (คำนวณจากแบบของผู้จัด)</h3><div class="scroll num-col"><table><thead><tr><th>ช่วง</th><th>ระยะ</th><th>จบด้วย</th></tr></thead><tbody>
-<tr><td>เส้นตัดเส้นสุดท้ายถึงปลายเส้น</td><td>10 ซม.</td><td>เส้นขาด</td></tr>
-<tr><td>เส้นขาด: ช่อง 2 ซม. สลับเส้น 2 ซม. สองท่อน</td><td>10 ซม.</td><td>ทางตรง</td></tr>
-<tr><td>ทางตรงหลังเส้นขาด</td><td>8 ซม.</td><td>จุดเลี้ยว 1 ซ้าย</td></tr>
-<tr><td>จุดเลี้ยว 1 ถึง 2</td><td>28 ซม.</td><td>จุดเลี้ยว 2 ขวา</td></tr>
-<tr><td>จุดเลี้ยว 2 ถึง 3</td><td>30 ซม.</td><td>จุดเลี้ยว 3 ซ้าย</td></tr>
-<tr><td>จุดเลี้ยว 3 ถึงสามแยก</td><td>21 ซม.</td><td>จุดเลี้ยว 4 ซ้าย เส้นเดิมยาวต่ออีก 10 ซม. เป็นทางตัน</td></tr>
-<tr><td>จุดเลี้ยว 4 ถึง 5</td><td>17 ซม.</td><td>จุดเลี้ยว 5 ขวา</td></tr>
-<tr><td>จุดเลี้ยว 5 ถึง 6</td><td>49 ซม.</td><td>จุดเลี้ยว 6 ซ้าย</td></tr>
-<tr><td>จุดเลี้ยว 6 ถึงเส้นชัย</td><td>31 ซม.</td><td>Finish</td></tr>
-</tbody></table></div>
-<p class="note">เลขที่ขึ้นคือจุดที่รถรู้ตัวว่าพลาด จุดที่พลาดจริงอาจเป็นจุดเลี้ยวก่อนหน้า เช่น รถเลี้ยวผิดที่จุด 2 แล้วไปหมดเวลาที่จุด 3 ให้ดูรถตอนวิ่งประกอบด้วย</p>
-<div class="result">
-<label for="s08-r">ผลการทดสอบ</label>
-<select id="s08-r" data-step="8"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s08-n" class="sr">บันทึกของขั้นที่ 8</label>
-<textarea id="s08-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
-</div>
-</div>
-</section>
-<section class="step" id="step-09">
-<div class="num">9</div>
-<div class="body">
-<h2>สนามแข่งขัน</h2>
-<p class="need"><span>ต้องมี</span> สนามซ้อมเต็มรูปแบบ หรือยาวที่สุดเท่าที่ทำได้</p>
-<p>โปรแกรมแข่งทั้งสนาม: โค้ง S, เส้นตัด 3 เส้น, เส้นขาด, 6 จุดเลี้ยว และเส้นชัย สตาร์ตด้วยการกดปุ่มเดียวตามกติกา</p>
-<details class="code"><summary>โค้ดตัวอย่าง 9 <button type="button" class="copy" data-copy="code-09">คัดลอก</button></summary><pre id="code-09"><code>// The whole competition track. Stand the robot at the start, over the line,
-// with the line between the two sensors. A: go. B: emergency stop.
-// Change the start power and the top speed to the numbers found with
-// examples 01 and 02.
-//
-// Track: S-curves, three thin cross lines, a dashed line, then corners
-// left, right, left, a T-junction (left), corners right, left, and the finish.
-tinyBot.setStartPower(22)
-tinyBot.setTopSpeed(2000)
-// One dot on the screen for every cross line counted and every turn made,
-// from the bottom left: 3 cross lines and 6 turns make 9 dots.
-tinyBot.setSignals(true)
-input.onButtonPressed(Button.B, function () {
-    tinyBot.emergencyStop()
-})
-input.onButtonPressed(Button.A, function () {
-    // Time for the finger to leave the button
-    basic.pause(500)
-    tinyBot.learnWhite()
-    if (!(tinyBot.whiteLearned())) {
-        basic.showIcon(IconNames.No)
-        return
-    }
-    tinyBot.startMission(60)
-    // S-curves, up to the first cross line
-    tinyBot.useProfile(tinyBot.Profile.Curves)
-    tinyBot.followPastCrossLines(1)
-    // the other two cross lines, the dashes, and three corners
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    tinyBot.followPastCrossLines(2)
-    tinyBot.turnAtCorner(tinyBot.Turn.Left)
-    tinyBot.turnAtCorner(tinyBot.Turn.Right)
-    tinyBot.turnAtCorner(tinyBot.Turn.Left)
-    // T-junction: the line goes on, the track turns left
-    tinyBot.useProfile(tinyBot.Profile.Junction)
-    tinyBot.turnAtSideLine(tinyBot.Turn.Left)
-    // the last two corners
-    tinyBot.useProfile(tinyBot.Profile.Careful)
-    tinyBot.turnAtCorner(tinyBot.Turn.Right)
-    tinyBot.turnAtCorner(tinyBot.Turn.Left)
-    // into the finish: change the time so the robot stops inside the gate
-    tinyBot.useProfile(tinyBot.Profile.Straight)
-    tinyBot.followFor(2200)
-    tinyBot.finishMission()
-    basic.showNumber(tinyBot.missionSeconds())
-})</code></pre></details>
-<h3>วิธีทดสอบ</h3>
-<ol><li>วางรถที่จุด Start ให้เส้นอยู่ระหว่างเซนเซอร์</li><li>กด <b>A</b> ครั้งเดียวแล้วเอามือออก รถรอครึ่งวินาที เรียนรู้พื้นขาว แล้ววิ่งทั้งสนามเอง</li><li>ระหว่างวิ่ง จอติดจุดเพิ่มทีละจุดจากมุมล่างซ้ายไปทางขวา: หนึ่งจุดต่อเส้นตัดที่นับได้หรือการเลี้ยวที่สำเร็จ ครบสนามคือ 9 จุด (เส้นตัด 3 และจุดเลี้ยว 6)</li><li>เมื่อจบ จอแสดงเวลาเป็นวินาที กด <b>B</b> เมื่อต้องการหยุดฉุกเฉิน จุดบนจอจะค้างไว้ให้นับ</li><li>ทำ 5 รอบ จดเวลาและจุดที่พลาดของแต่ละรอบ</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>ผ่านจุดตรวจครบ 6 จุด และหยุดหลังเส้นชัย</li><li>จอแสดงเวลา</li><li>ผ่านแบบนี้ <b>5 รอบติดกัน</b></li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>กด A แล้วขึ้น ✗ ไม่วิ่ง</td><td>เซนเซอร์อยู่บนเส้นตอนกด วางใหม่ให้เส้นอยู่ระหว่างเซนเซอร์แล้วกดอีกครั้ง</td></tr><tr><td>พ้นก้างปลาแล้วจุดบนจอไม่ใช่ 3 จุด</td><td>น้อยกว่า 3 คือนับเส้นตัดขาด รถจะวิ่งเลยมุมแรก ให้วิ่งช้าลง มากกว่า 3 คือนับเกิน มักเกิดในโค้ง S</td></tr><tr><td>พลาดในโค้ง S</td><td>กลับไปขั้นที่ 5</td></tr><tr><td>พลาดที่มุมหรือสามแยก</td><td>กลับไปขั้นที่ 8 แล้วตั้ง <code>firstTurn</code> เป็นจุดที่พลาด</td></tr><tr><td>หยุดก่อนถึงเส้นชัย หรือเลยไปไกล</td><td>แก้เวลาใน <code>follow line for 2200 ms</code> บล็อกสุดท้าย ทีละ 200</td></tr><tr><td>หยุดกลางสนามเมื่อครบ 60 วินาที</td><td>เป็นเวลาจำกัดของภารกิจ ดูว่ารถเสียเวลาที่ช่วงไหน</td></tr></tbody></table></div>
-
-<p class="note">ในตัวจำลอง รถค่ากลางใช้ประมาณ 22 วินาที และรถสุ่ม 44 จาก 60 คันได้ 100 คะแนน คันที่พลาดส่วนใหญ่พลาดที่มุมฉากหรือสามแยก ผลบนรถจริงยังไม่มี</p>
-<div class="result">
-<label for="s09-r">ผลการทดสอบ</label>
-<select id="s09-r" data-step="9"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s09-n" class="sr">บันทึกของขั้นที่ 9</label>
-<textarea id="s09-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
-</div>
-</div>
-</section>
-<section class="step" id="step-10">
-<div class="num">10</div>
-<div class="body">
-<h2>รอบเร็ว</h2>
-<p class="need"><span>ต้องมี</span> ขั้นที่ 9 ผ่าน 5 รอบติดกันแล้ว</p>
-<p>ลดเวลาโดยไม่เสียคะแนน ทำขั้นนี้หลังจากได้ 100 คะแนนสม่ำเสมอแล้วเท่านั้น ใช้โค้ดของขั้นที่ 9</p>
-
-<h3>วิธีทดสอบ</h3>
-<ol><li>จดเลขความเร็วสูงสุดที่ผ่านขั้นที่ 9 ไว้เป็น<b>ค่าปลอดภัย</b></li><li>ลดเลขความเร็วสูงสุดลง 10% (รถจะเร็วขึ้นทุกช่วง) แล้ววิ่ง 5 รอบ</li><li>ถ้าผ่านครบ 5 รอบ ลดอีก 10% ถ้าพลาดแม้รอบเดียว ให้กลับไปใช้ค่าก่อนหน้า</li><li>เก็บไฟล์ .hex ไว้สองชุด: ค่าปลอดภัย และค่าเร็วที่สุดที่ผ่าน 5 รอบ</li></ol>
-<h3>ผ่านเมื่อ</h3>
-<ul class="pass"><li>ได้ค่าที่เร็วกว่าค่าปลอดภัย และยังผ่าน 5 รอบติดกัน</li><li>มีไฟล์ค่าปลอดภัยสำรองไว้</li></ul>
-<h3>ถ้าไม่ผ่าน</h3>
-<div class="scroll"><table><thead><tr><th>อาการ</th><th>สิ่งที่ควรลอง</th></tr></thead><tbody><tr><td>เร็วขึ้นแล้วพลาดเฉพาะโค้ง S</td><td>ใช้เลขเร็วได้ แต่เพิ่ม <code>set speed</code> ที่ช้าลงต่อจาก <code>use curves settings</code></td></tr><tr><td>เร็วขึ้นแล้วพลาดที่มุม</td><td>กลับไปใช้ค่าก่อนหน้า ช่วงมุมมีคะแนน 60 จาก 100</td></tr></tbody></table></div>
-
-<p class="note">ในตัวจำลอง ใส่เลขต่ำกว่าค่าจริง 20% เร็วขึ้นประมาณ 2.5 วินาที แต่คันที่ได้คะแนนเต็มลดจาก 44 เหลือ 33 จาก 60 คัน เวลาที่ได้คืนมาน้อยกว่าคะแนนที่เสี่ยงเสีย</p>
-<div class="result">
-<label for="s10-r">ผลการทดสอบ</label>
-<select id="s10-r" data-step="10"><option value="">ยังไม่ทดสอบ</option><option value="pass">ผ่าน</option><option value="fail">ไม่ผ่าน</option></select>
-<label for="s10-n" class="sr">บันทึกของขั้นที่ 10</label>
-<textarea id="s10-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น เลขที่วัดได้ เวลาแต่ละรอบ หรือจุดที่พลาด"></textarea>
+<textarea id="s06-n" rows="2" placeholder="บันทึกสิ่งที่เห็น เช่น จำนวนจุดบนจอ เวลาแต่ละรอบ หรือจุดที่รถหลุด"></textarea>
 </div>
 </div>
 </section>
 
 <section class="plan" id="race-plan">
 <h2>แผนวันแข่ง</h2>
-<p>สรุปจากกติกาและแนวคิดการออกแบบที่ใช้กับหุ่น Salam Robotics ซึ่งวิ่งสนามเดียวกัน</p>
 <h3>กติกาที่กำหนดวิธีเตรียม</h3>
 <div class="scroll"><table><thead><tr><th>กติกา</th><th>สิ่งที่ต้องทำ</th></tr></thead><tbody>
-<tr><td>ห้ามซ้อมบนสนามจริง</td><td>ทุกค่าต้องจูนให้จบบนสนามซ้อม ก่อนวันแข่งให้ผ่านขั้นที่ 9 ห้ารอบติดกัน บนผิวที่ใกล้เคียงไวนิลที่สุด</td></tr>
-<tr><td>สตาร์ตด้วยการกดปุ่มเดียว</td><td>โปรแกรมขั้นที่ 9 ใช้ปุ่ม A ครั้งเดียว และรอครึ่งวินาทีให้มือพ้นจากรถก่อนเรียนรู้พื้นขาวและออกตัว</td></tr>
-<tr><td>คะแนนตามจุดตรวจ 10, 10, 20, 20, 20, 20</td><td>สามจุดแรกอยู่ก่อน ระหว่าง และหลังโค้ง S รวม 40 คะแนน อีกสามจุดอยู่หลังเส้นขาดและจุดเลี้ยว รวม 60 คะแนน ให้ความแน่นอนของช่วงมุมมาก่อนความเร็ว (ตำแหน่งจุดตรวจอ่านจากแบบของผู้จัด)</td></tr>
+<tr><td>ห้ามซ้อมบนสนามจริงในวันแข่ง</td><td>ทุกค่าต้องจูนให้จบก่อนวันแข่ง ให้ผ่านขั้นที่ 5 ห้ารอบติดกัน บนผิวที่ใกล้เคียงไวนิลที่สุด</td></tr>
+<tr><td>สตาร์ตด้วยสวิตช์เดียว</td><td>โปรแกรมขั้นที่ 5 ออกตัวเองเมื่อเปิดสวิตช์ของรถ โดยรอครึ่งวินาทีให้มือพ้นจากรถก่อนเรียนรู้พื้นขาว ไม่ต้องกดปุ่มบน micro:bit</td></tr>
+<tr><td>คะแนนตามจุดตรวจ 10, 10, 20, 20, 20, 20</td><td>สามจุดแรกอยู่ก่อน ระหว่าง และหลังโค้ง S รวม 40 คะแนน อีกสามจุดอยู่หลังเส้นประและมุม รวม 60 คะแนน (ตำแหน่งจุดตรวจอ่านจากแบบของผู้จัด)</td></tr>
+<tr><td>ผ่านจุดตรวจที่ 6 แล้วจับรถได้</td><td>รถไม่จำเป็นต้องหยุดในกรอบ Finish ถ้ารถไม่หยุดเอง ให้จับรถหลังผ่านจุดตรวจที่ 6</td></tr>
 </tbody></table></div>
 <h3>ลำดับความสำคัญ</h3>
 <ol>
 <li><b>คะแนนเต็มก่อน เวลาทีหลัง</b> ใช้ค่าที่ผ่าน 5 รอบติดกัน ไม่ใช่ค่าที่เคยทำเวลาดีที่สุดครั้งเดียว</li>
-<li><b>ถ้าไม่แน่ใจให้ช้าลง</b> เพิ่มเลขความเร็วสูงสุด เพราะในตัวจำลอง รถที่ช้าลงเล็กน้อยได้คะแนนเต็มบ่อยกว่า</li>
-<li><b>ซ้อมช่วงที่มีคะแนนมากและพลาดบ่อย</b> คือขั้นที่ 8 โดยเฉพาะทางตรง 8 ซม. ก่อนจุดเลี้ยว 1 และ 17 ซม. ระหว่างจุดเลี้ยว 4 กับ 5</li>
+<li><b>ถ้าไม่แน่ใจ ใช้ค่าเริ่มต้น</b> กำลังช่วงโค้ง 5 ช่วงมุม 3 เวลาเบรก 35 ในตัวจำลองใช้ประมาณ 35 วินาที</li>
+<li><b>ซ้อมช่วงที่มีคะแนนมากและพลาดบ่อย</b> คือขั้นที่ 4 โดยเฉพาะทางตรง 8 ซม. ก่อนมุม 1 และ 17 ซม. ระหว่างมุม 4 กับ 5</li>
 </ol>
 <h3>ก่อนปล่อยรถ</h3>
 <ol>
 <li>ใช้แบตเตอรี่ที่ชาร์จระดับเดียวกับตอนซ้อมรอบสุดท้าย</li>
-<li>เปิดเครื่อง วางรถที่จุด Start ให้เส้นอยู่ระหว่างเซนเซอร์สองตัว และตัวรถขนานกับเส้น</li>
-<li>กด A ครั้งเดียวแล้วเอามือออกทันที</li>
-<li>ถ้าจอขึ้น ✗ และรถไม่วิ่ง แปลว่าเซนเซอร์อยู่บนเส้นตอนกด ให้วางใหม่แล้วกดอีกครั้ง</li>
+<li>ปิดสวิตช์ วางรถที่จุด Start ให้เส้นอยู่ระหว่างเซนเซอร์สองตัว และตัวรถขนานกับเส้น</li>
+<li>เปิดสวิตช์ของรถแล้วเอามือออกทันที รถออกตัวเองหลังครึ่งวินาที</li>
+<li>ถ้าจอขึ้น ✗ และรถไม่วิ่ง แปลว่าเซนเซอร์อยู่บนเส้นตอนเปิดสวิตช์ ให้ปิดสวิตช์ วางใหม่ แล้วเปิดอีกครั้ง</li>
 </ol>
 </section>
 
@@ -734,22 +550,29 @@ input.onButtonPressed(Button.A, function () {
 
 <script>
 (function () {
-  var KEY = "tiny-bot-test-guide-v1"
+  var KEY = "tiny-bot-test-guide-v2", OLD = "tiny-bot-test-guide-v1"
   var titles = {}
   document.querySelectorAll(".step").forEach(function (s) {
     titles[+s.id.slice(5)] = s.querySelector("h2").textContent
   })
   var results = Array.prototype.slice.call(document.querySelectorAll(".result select, .result textarea"))
-  var power = document.getElementById("cfg-power"), top = document.getElementById("cfg-top")
-  var fields = results.concat([power, top])
+  var cfg = {}
+  ;["power", "brake", "curve", "corner", "after"].forEach(function (k) { cfg[k] = document.getElementById("cfg-" + k) })
+  var cfgFields = Object.keys(cfg).map(function (k) { return cfg[k] })
+  var fields = results.concat(cfgFields)
   var label = { pass: "ผ่าน", fail: "ไม่ผ่าน", "": "ยังไม่ทดสอบ" }
-  // every code sample as written, with the default numbers 22 and 2000
+  // every code sample as written in the examples folder
   var samples = []
   document.querySelectorAll(".code pre code").forEach(function (c) { samples.push([c, c.textContent]) })
 
   function load() {
     try {
-      var d = JSON.parse(localStorage.getItem(KEY) || "{}")
+      var d = JSON.parse(localStorage.getItem(KEY) || "null")
+      if (!d) {
+        // the earlier guide had other steps: keep only the start power from it
+        var o = JSON.parse(localStorage.getItem(OLD) || "{}")
+        d = typeof o["cfg-power"] == "string" ? { "cfg-power": o["cfg-power"] } : {}
+      }
       fields.forEach(function (f) { if (typeof d[f.id] == "string") f.value = d[f.id] })
     } catch (e) {}
   }
@@ -765,19 +588,31 @@ input.onButtonPressed(Button.A, function () {
     var v = Math.round(+f.value)
     return f.value.trim() != "" && v >= +f.min && v <= +f.max ? v : null
   }
+    /** One code sample with the robot's own numbers. A number equal to the default changes nothing. */
+  function apply(text, c) {
+    if (c.power != null) text = text.replace(/setStartPower\(22\)/g, "setStartPower(" + c.power + ")")
+    if (text.indexOf("driveCourse") < 0) return text
+    var extra = ""
+    var curve = c.curve != null ? c.curve : 5, corner = c.corner != null ? c.corner : 3
+    if (curve != 5 || corner != 3) extra += "\ntinyBot.setCoursePower(" + curve + ", " + corner + ")"
+    if (c.brake != null && c.brake != 35) extra += "\ntinyBot.setCourseBrake(10, " + c.brake + ")"
+    if (extra) text = text.replace(/(tinyBot\.setStartPower\(\d+\))/, "$1" + extra)
+    if (c.after != null) text = text.replace('driveCourse(3, "LRLLRL")', 'driveCourse(3, "LRLLRL", ' + c.after + ")")
+    return text
+  }
   function render() {
-    var p = valid(power), t = valid(top)
-    samples.forEach(function (s) {
-      var text = s[1]
-      if (p != null) text = text.replace(/setStartPower\(22\)/g, "setStartPower(" + p + ")")
-      if (t != null) text = text.replace(/setTopSpeed\(2000\)/g, "setTopSpeed(" + t + ")")
-      s[0].textContent = text
+    var c = {}, bad = []
+    Object.keys(cfg).forEach(function (k) {
+      c[k] = valid(cfg[k])
+      if (cfg[k].value.trim() != "" && c[k] == null) bad.push(cfg[k].dataset.name + "ต้องอยู่ระหว่าง " + cfg[k].min + " ถึง " + cfg[k].max)
     })
-    var bad = (power.value.trim() != "" && p == null ? "กำลังเริ่มหมุนต้องอยู่ระหว่าง 0 ถึง 60 " : "")
-      + (top.value.trim() != "" && t == null ? "ความเร็วสูงสุดต้องอยู่ระหว่าง 300 ถึง 3000" : "")
-    document.getElementById("cfg-status").textContent = bad || ("โค้ดทุกขั้นในหน้านี้ใช้ กำลังเริ่มหมุน " + (p != null ? p : "22 (ค่าเริ่มต้น)")
-      + " และความเร็วสูงสุด " + (t != null ? t : "2000 (ค่าเริ่มต้น)"))
-    var passed = 0, lines = ["กำลังเริ่มหมุน: " + (p != null ? p : "22 (ค่าเริ่มต้น)") + "  ความเร็วสูงสุด: " + (t != null ? t : "2000 (ค่าเริ่มต้น)")]
+    samples.forEach(function (s) { s[0].textContent = apply(s[1], c) })
+    var mine = "กำลังเริ่มหมุน " + (c.power != null ? c.power : "22 (ค่าเริ่มต้น)")
+      + " · เวลาเบรก " + (c.brake != null ? c.brake : "35 (ค่าเริ่มต้น)") + " ms"
+      + " · กำลังช่วงโค้ง " + (c.curve != null ? c.curve : 5) + " ช่วงมุม " + (c.corner != null ? c.corner : 3)
+      + " · วิ่งต่อหลังมุมสุดท้าย " + (c.after != null ? c.after + " ms" : "อัตโนมัติ")
+    document.getElementById("cfg-status").textContent = bad.length ? bad.join(" · ") : "โค้ดทุกขั้นในหน้านี้ใช้: " + mine
+    var passed = 0, lines = [mine]
     document.querySelectorAll(".result select").forEach(function (sel) {
       var n = +sel.dataset.step, v = sel.value
       var note = document.getElementById(sel.id.replace("-r", "-n")).value.trim()
@@ -806,7 +641,8 @@ input.onButtonPressed(Button.A, function () {
       e.preventDefault()
       var pre = document.getElementById(b.dataset.copy)
       copy(pre.textContent, function (ok) {
-        if (!ok) { pre.closest("details").open = true; selectNode(pre) }
+        var d = pre.closest("details")
+        if (!ok) { if (d) d.open = true; selectNode(pre) }
         b.textContent = ok ? "คัดลอกแล้ว" : "เลือกไว้แล้ว กด Ctrl+C"
         setTimeout(function () { b.textContent = "คัดลอก" }, 2000)
       })
