@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เก็บข้อมูลรถ Tiny Bot</title>
+<meta name="claude:search" content="แบบฟอร์มเก็บค่าที่วัดจากรถหุ่นยนต์เดินตามเส้น Yahboom Tiny:bit เพื่อปรับตัวจำลองให้ตรงกับรถจริง ผู้ใช้กรอกระยะจากไม้บรรทัด กำลังที่รถเริ่มขยับ ระยะที่รถวิ่งได้ในครึ่งวินาทีกับหนึ่งวินาทีที่กำลังสองระดับ และระยะที่รถไหลหลังตัดกำลังที่เส้นดำ จากนั้นคัดลอกผลทั้งหมดเป็นข้อความ A measurement worksheet for a line follower robot, in Thai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column of numbered sections; each section is a short instruction list followed by a grid of labelled number fields; a sticky bar counts filled fields; one button copies everything as text. */
+:root {
+  --bg: #f3f6f6;
+  --surface: #ffffff;
+  --ink: #14232a;
+  --muted: #586a70;
+  --line: #d3dcde;
+  --accent: #b93c0b;
+  --accent-ink: #ffffff;
+  --good: #2b7a4b;
+  --bad: #b23c2a;
+  --code-bg: #eaf0f1;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1719; --surface: #172226; --ink: #e3ecec; --muted: #94a6a9; --line: #2b3b3f;
+    --accent: #f0a05a; --accent-ink: #2b1503; --good: #63c08a; --bad: #ef8a78; --code-bg: #1e2c30;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1719; --surface: #172226; --ink: #e3ecec; --muted: #94a6a9; --line: #2b3b3f;
+  --accent: #f0a05a; --accent-ink: #2b1503; --good: #63c08a; --bad: #ef8a78; --code-bg: #1e2c30;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.7; }
+main { max-width: 780px; margin: 0 auto; padding: 0 20px 64px; }
+header { padding: 40px 0 8px; }
+h1 { font-size: 30px; line-height: 1.3; margin: 0 0 8px; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.35; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+h3 { font-size: 14px; margin: 20px 0 6px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+p { margin: 0 0 10px; }
+a { color: var(--accent); }
+code, pre { font-family: var(--font-mono); font-size: 13.5px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.lede { color: var(--muted); max-width: 62ch; }
+.setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 20px 0 8px; }
+.setup div { background: var(--surface); padding: 10px 14px; }
+.setup dt { font-size: 13px; color: var(--muted); }
+.setup dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -20px; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.bar nav a { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar nav a[data-state="pass"] { background: var(--good); border-color: var(--good); color: var(--surface); }
+.bar nav a[data-state="fail"] { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.bar .count { font-size: 14px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.prep, .step { border-top: 1px solid var(--line); padding: 28px 0; }
+.prep { border-top: 0; }
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 12px; }
+.num { font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.need { font-size: 14px; color: var(--muted); }
+.need span { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-right: 6px; font-size: 12px; }
+ol, ul { margin: 0; padding-left: 22px; }
+li { margin-bottom: 4px; }
+.pass { list-style: none; padding-left: 0; }
+.pass li { padding-left: 26px; position: relative; }
+.pass li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 11px; height: 6px; border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg); }
+.code { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.code summary { cursor: pointer; padding: 8px 12px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+.code summary::before { content: "▸"; color: var(--muted); }
+.code[open] summary::before { content: "▾"; }
+.code summary::-webkit-details-marker { display: none; }
+.code pre { margin: 0; padding: 12px; overflow-x: auto; border-top: 1px solid var(--line); background: var(--code-bg); border-radius: 0 0 8px 8px; line-height: 1.55; }
+.code pre code { background: none; padding: 0; }
+button { font: inherit; cursor: pointer; }
+.copy, .btn { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 6px; padding: 2px 12px; font-size: 14px; font-weight: 500; }
+.copy { margin-left: auto; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); padding: 6px 16px; }
+button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+th { font-size: 13px; color: var(--muted); font-weight: 500; }
+td:first-child { width: 38%; font-weight: 500; }
+.result { margin-top: 20px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 6px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.result[data-state="pass"] { border-left-color: var(--good); }
+.result[data-state="fail"] { border-left-color: var(--bad); }
+.result label { font-size: 14px; font-weight: 600; }
+select, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+select { justify-self: start; }
+textarea { grid-column: 1 / -1; width: 100%; resize: vertical; font-size: 15px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.summary { border-top: 1px solid var(--line); padding: 28px 0 0; }
+.summary pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; white-space: pre-wrap; margin: 12px 0; font-family: var(--font-body); font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.hint { font-size: 14px; color: var(--muted); }
+@media (max-width: 480px) {
+  .step { grid-template-columns: 1fr; }
+  .num { font-size: 26px; margin-bottom: 4px; }
+  h1 { font-size: 25px; }
+  td:first-child { width: 42%; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+input[type="number"], input[type="text"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; margin: 12px 0 4px; }
+.grid label { font-size: 14px; font-weight: 500; display: grid; gap: 4px; align-content: end; }
+.grid label small { font-weight: 400; color: var(--muted); }
+.runs { width: 100%; margin: 12px 0 4px; }
+.runs th { white-space: nowrap; }
+.runs td { padding: 4px 8px 4px 0; width: auto; font-weight: 400; }
+.runs td:first-child { width: 2.2em; color: var(--muted); font-weight: 600; }
+.runs input { min-width: 4.5em; }
+.step h2 { margin-bottom: 8px; }
+.note { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; margin: 10px 0 0; }
+textarea.paste { font-family: var(--font-mono); font-size: 13.5px; }
+.copy.near { margin-left: 6px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>เก็บข้อมูลรถ Tiny Bot</h1>
+<p class="lede">ค่าที่วัดในหน้านี้ใช้ปรับตัวจำลองให้ตรงกับรถจริง กรอกเท่าที่วัดได้ ช่องที่ไม่ได้วัดเว้นว่างไว้ แล้วกด <b>คัดลอกผลทั้งหมด</b> ท้ายหน้า ส่งให้ Claude ในแชต</p>
+</header>
+<div class="bar"><span class="count" id="count" style="margin-left:0">กรอกแล้ว 0 ช่อง</span></div>
+
+<section class="step" id="part-1"><div class="num">1</div><div class="body"><h2>โปรแกรม Yahboom ที่วิ่งโค้ง S ได้นิ่ง (ถ้ามี)</h2><p>ถ้ามีโปรแกรมนี้ เปิดใน MakeCode สลับเป็นโหมด JavaScript แล้วคัดลอกทั้งหมดมาวางที่นี่ ตัวเลขความเร็วในโปรแกรมนี้คือกำลังมอเตอร์ที่ใช้ได้จริงบนรถคันนี้</p>
+<label for="y-code" class="sr">โค้ดของโปรแกรม Yahboom</label>
+<textarea id="y-code" class="paste" rows="8" placeholder="วางโค้ด JavaScript ของโปรแกรมเดินตามเส้นที่ใช้ extension ของ Yahboom"></textarea></div></section>
+
+<section class="step" id="part-2"><div class="num">2</div><div class="body"><h2>วัดด้วยไม้บรรทัด</h2><p>หน่วยเป็นมิลลิเมตร วัดจากกึ่งกลางถึงกึ่งกลาง ถ้าถ่ายรูปใต้ท้องรถโดยวางไม้บรรทัดทาบเซนเซอร์สองตัวได้ ให้ส่งรูปในแชตด้วย</p>
+<h3>รถ</h3>
+<div class="grid">
+<label for="m-gap">ระยะระหว่างเซนเซอร์เส้นสองตัว <small>กึ่งกลางถึงกึ่งกลาง</small><input type="number" id="m-gap" inputmode="decimal" step="any" ></label>
+<label for="m-ahead">เซนเซอร์อยู่หน้าเพลาล้อ <small>จากแนวเซนเซอร์ถึงกึ่งกลางล้อ</small><input type="number" id="m-ahead" inputmode="decimal" step="any" ></label>
+<label for="m-track">ระยะระหว่างล้อซ้ายกับล้อขวา <small>กึ่งกลางหน้ายางถึงกึ่งกลางหน้ายาง</small><input type="number" id="m-track" inputmode="decimal" step="any" ></label>
+<label for="m-wheel">เส้นผ่านศูนย์กลางล้อ<input type="number" id="m-wheel" inputmode="decimal" step="any" ></label>
+</div>
+<h3>สนามจริง</h3>
+<div class="grid">
+<label for="f-line">ความกว้างเส้นหลัก<input type="number" id="f-line" inputmode="decimal" step="any" ></label>
+<label for="f-cross">ความกว้างเส้นก้างปลา<input type="number" id="f-cross" inputmode="decimal" step="any" ></label>
+<label for="f-crosslen">ความยาวเส้นก้างปลา <small>ปลายถึงปลาย</small><input type="number" id="f-crosslen" inputmode="decimal" step="any" ></label>
+<label for="f-d12">ก้างปลาเส้นที่ 1 ถึง 2 <small>ขอบถึงขอบด้านเดียวกัน</small><input type="number" id="f-d12" inputmode="decimal" step="any" ></label>
+<label for="f-d23">ก้างปลาเส้นที่ 2 ถึง 3 <small>ขอบถึงขอบด้านเดียวกัน</small><input type="number" id="f-d23" inputmode="decimal" step="any" ></label>
+</div>
+</div></section>
+
+<section class="step" id="part-3"><div class="num">3</div><div class="body"><h2>กำลังที่รถเริ่มขยับ</h2><p>ค่าที่วัดไว้แล้ว ไม่ต้องวัดซ้ำ</p>
+<div class="grid">
+<label for="s-1">วิ่งตรง<input type="number" id="s-1" inputmode="decimal" step="any" ></label>
+<label for="s-2">ล้อขวาล้อเดียว<input type="number" id="s-2" inputmode="decimal" step="any" ></label>
+<label for="s-3">หมุนอยู่กับที่<input type="number" id="s-3" inputmode="decimal" step="any" ></label>
+</div></div></section>
+
+<section class="step" id="part-4"><div class="num">4</div><div class="body"><h2>วิ่งแล้ววัดระยะ</h2><p>วัดแล้ว ไม่ต้องทำซ้ำ: รถวิ่งเร็วแค่ไหนที่กำลังต่ำ</p>
+<details class="code"><summary>โปรแกรมวิ่งแล้ววัด <button type="button" class="copy" data-copy="code-m">คัดลอก</button></summary><pre id="code-m"><code>// How fast is the real robot at low power? Paste into MakeCode.
+// Put the robot on the field with a mark at its front. Press a button, wait
+// until it has stopped, and measure from the mark to its front with a ruler.
+//   A   : drive straight for half a second, then cut the power
+//   B   : drive straight for one second, then cut the power
+//   A+B : change the power between 28 and 36 (the screen shows it)
+let power = 28
+function run(ms: number) {
+    // time for the finger to leave the button
+    basic.pause(700)
+    tinyBot.drive(power, power)
+    basic.pause(ms)
+    tinyBot.stop()
+}
+// the screen shows raw power
+tinyBot.setStartPower(0)
+input.onButtonPressed(Button.A, function () {
+    run(500)
+})
+input.onButtonPressed(Button.B, function () {
+    run(1000)
+})
+input.onButtonPressed(Button.AB, function () {
+    power = power == 28 ? 36 : 28
+    basic.showNumber(power)
+})
+basic.showNumber(power)</code></pre></details>
+<ol>
+<li>วางรถบนทางตรงของสนาม ทำเครื่องหมายที่<b>หน้ารถ</b> (เทปกาวหรือดินสอ) ควรมีที่ว่างข้างหน้าอย่างน้อย 1 เมตร</li>
+<li>จอขึ้น <b>28</b> คือกำลังที่ใช้ กด <b>A</b> แล้วปล่อยมือ รถวิ่งครึ่งวินาทีแล้วไหลจนหยุด วัดระยะจากเครื่องหมายถึงหน้ารถ</li>
+<li>วางรถกลับที่เดิม กด <b>B</b> รถวิ่ง 1 วินาที วัดระยะแบบเดียวกัน</li>
+<li>กด <b>A+B</b> จอขึ้น <b>36</b> แล้วทำข้อ 2 และ 3 ซ้ำ</li>
+</ol>
+<div class="grid">
+<label for="d-28a">กำลัง 28 ปุ่ม A <small>ระยะ มม.</small><input type="number" id="d-28a" inputmode="decimal" step="any" ></label>
+<label for="d-28b">กำลัง 28 ปุ่ม B <small>ระยะ มม.</small><input type="number" id="d-28b" inputmode="decimal" step="any" ></label>
+<label for="d-36a">กำลัง 36 ปุ่ม A <small>ระยะ มม.</small><input type="number" id="d-36a" inputmode="decimal" step="any" ></label>
+<label for="d-36b">กำลัง 36 ปุ่ม B <small>ระยะ มม.</small><input type="number" id="d-36b" inputmode="decimal" step="any" ></label>
+</div>
+<p class="note">ถ้ารถวิ่งเบี้ยว ให้วัดระยะตามแนวที่รถวิ่งจริง ถ้ารถไม่ขยับที่กำลัง 28 ให้ใส่ 0</p></div></section>
+
+<section class="step" id="part-5"><div class="num">5</div><div class="body"><h2>วิ่งถึงเส้นแล้วหยุด</h2><p>การทดสอบที่ยังขาด: หลังตัดกำลัง รถไหลต่อไปไกลแค่ไหน ค่านี้บอกว่ามอเตอร์ตอบสนองเร็วหรือช้า ซึ่งเป็นตัวตัดสินว่าต้องออกแบบการเลี้ยวมุมแบบไหน</p>
+<details class="code"><summary>โปรแกรมวิ่งถึงเส้นแล้วหยุด <button type="button" class="copy" data-copy="code-s">คัดลอก</button></summary><pre id="code-s"><code>// How far does the real robot roll after the power is cut? Paste into MakeCode.
+// Stand the robot on white, about 50 cm before a black line that lies across
+// its way. Press a button: it drives to the line and cuts the power when a
+// sensor sees it. Then measure from the near edge of the line to the front
+// of the robot with a ruler.
+//   A : drive at power 36
+//   B : drive at power 50
+function run(power: number) {
+    // time for the finger to leave the button
+    basic.pause(700)
+    // both sensors are over white now
+    tinyBot.learnWhite()
+    if (!(tinyBot.whiteLearned())) {
+        basic.showIcon(IconNames.No)
+        return
+    }
+    basic.clearScreen()
+    let start = input.runningTime()
+    tinyBot.drive(power, power)
+    while (!(tinyBot.onLine(tinyBot.Side.Left)) &amp;&amp; !(tinyBot.onLine(tinyBot.Side.Right)) &amp;&amp; input.runningTime() - start &lt; 3000) {
+    }
+    tinyBot.stop()
+}
+// raw power
+tinyBot.setStartPower(0)
+input.onButtonPressed(Button.A, function () {
+    run(36)
+})
+input.onButtonPressed(Button.B, function () {
+    run(50)
+})
+basic.showString("A")</code></pre></details>
+<ol>
+<li>ใช้เส้นดำเส้นไหนก็ได้บนพื้นขาว เช่น เส้นตรงของสนาม หรือเทปพันสายไฟสีดำแปะบนพื้นขาว</li>
+<li>วางรถบนพื้นขาว ห่างจากเส้นประมาณ 50 ซม. หันหน้า<b>ตั้งฉาก</b>เข้าหาเส้น</li>
+<li>กด <b>A</b> แล้วปล่อยมือ รถวิ่งเข้าหาเส้น ตัดกำลังเองทันทีที่เซนเซอร์เห็นเส้น แล้วไหลจนหยุด</li>
+<li>วัดระยะจาก<b>ขอบเส้นด้านที่รถวิ่งเข้ามา ถึงหน้ารถ</b></li>
+<li>วางรถกลับที่เดิม กด <b>B</b> (กำลังมากขึ้น) แล้ววัดแบบเดียวกัน</li>
+</ol>
+<div class="grid">
+<label for="st-front">หน้ารถถึงกึ่งกลางล้อ <small>วัดที่ตัวรถ ครั้งเดียว มม.</small><input type="number" id="st-front" inputmode="decimal" step="any" ></label>
+<label for="st-36">ปุ่ม A: ขอบเส้นถึงหน้ารถ <small>มม.</small><input type="number" id="st-36" inputmode="decimal" step="any" ></label>
+<label for="st-50">ปุ่ม B: ขอบเส้นถึงหน้ารถ <small>มม.</small><input type="number" id="st-50" inputmode="decimal" step="any" ></label>
+</div>
+<p class="note">จอขึ้น ✗ = ตอนกดปุ่ม เซนเซอร์ไม่ได้อยู่บนพื้นขาวทั้งสองตัว ถ้ารถไม่หยุดที่เส้น ให้เขียนไว้ในหมายเหตุ</p></div></section>
+
+<section class="step" id="part-6"><div class="num">6</div><div class="body"><h2>กติกาและสภาพตอนทดสอบ</h2><div class="grid">
+<label for="r-limit">เวลาจำกัดต่อรอบ <small>วินาที</small><input type="number" id="r-limit" inputmode="decimal" step="any" ></label>
+<label for="r-tries">จำนวนรอบที่ได้วิ่ง<input type="number" id="r-tries" inputmode="decimal" step="any" ></label>
+<label for="r-rank">การจัดอันดับ<select id="r-rank"><option value="">ยังไม่ได้เลือก</option><option>คะแนนก่อน แล้วดูเวลา</option><option>เวลาอย่างเดียว</option><option>ไม่ทราบ</option></select></label>
+<label for="r-restart">ถ้ารถหลุดเส้น<select id="r-restart"><option value="">ยังไม่ได้เลือก</option><option>จบรอบทันที</option><option>วางกลับแล้ววิ่งต่อได้</option><option>เริ่มใหม่จาก Start ได้</option><option>ไม่ทราบ</option></select></label>
+<label for="r-field">สนามที่ใช้ทดสอบตอนนี้<select id="r-field"><option value="">ยังไม่ได้เลือก</option><option>สนามแข่งจริง</option><option>สนามซ้อม ผิวเดียวกับสนามแข่ง</option><option>สนามซ้อม ผิวต่างกัน</option></select></label>
+<label for="r-bit">บอร์ด micro:bit<select id="r-bit"><option value="">ยังไม่ได้เลือก</option><option>V1</option><option>V2</option></select></label>
+<label for="r-batt">แบตเตอรี่ตอนวัด<select id="r-batt"><option value="">ยังไม่ได้เลือก</option><option>เพิ่งชาร์จเต็ม</option><option>ใช้มาสักพัก</option><option>ไม่ทราบ</option></select></label>
+</div>
+<label for="r-note" class="sr">หมายเหตุอื่น</label>
+<textarea id="r-note" rows="3" placeholder="อย่างอื่นที่สังเกตเห็น เช่น รถเบี้ยวไปทางไหน หรือพื้นสนามลื่นไหม" style="margin-top:12px"></textarea></div></section>
+
+<section class="summary" id="results">
+<h2>ส่งผล</h2>
+<p class="hint">ค่าที่กรอกถูกเก็บไว้ในเบราว์เซอร์นี้เท่านั้น กดคัดลอกแล้ววางในแชตกับ Claude</p>
+<pre id="summary-text"></pre>
+<div class="row">
+<button type="button" class="btn primary" id="copy-summary">คัดลอกผลทั้งหมด</button>
+<button type="button" class="btn" id="reset">ล้างทั้งหมด</button>
+<span class="hint" id="status" role="status"></span>
+</div>
+</section>
+</main>
+
+<script>
+(function () {
+  var KEY = "tiny-bot-measure-v1"
+  var fields = Array.prototype.slice.call(document.querySelectorAll("input, select, textarea"))
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : "" }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || "{}")
+      fields.forEach(function (f) { if (typeof d[f.id] == "string") f.value = d[f.id] })
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      var d = {}
+      fields.forEach(function (f) { d[f.id] = f.value })
+      localStorage.setItem(KEY, JSON.stringify(d))
+    } catch (e) {}
+  }
+  function group(title, pairs) {
+    var got = pairs.filter(function (p) { return val(p[1]) != "" }).map(function (p) { return p[0] + "=" + val(p[1]) })
+    return got.length ? title + ": " + got.join(", ") : ""
+  }
+  function rows(title, prefix, n, cols) {
+    var out = []
+    for (var i = 1; i <= n; i++) {
+      var cells = cols.map(function (c) { return val(prefix + "-" + i + "-" + c) })
+      if (cells.some(function (c) { return c != "" })) out.push("  " + cells.map(function (c) { return c == "" ? "-" : c }).join(" "))
+    }
+    return out.length ? title + "\n" + out.join("\n") : ""
+  }
+  function render() {
+    var filled = fields.filter(function (f) { return f.value.trim() != "" }).length
+    document.getElementById("count").textContent = "กรอกแล้ว " + filled + " ช่อง"
+    var parts = [
+      group("รถ (มม.)", [["ระยะเซนเซอร์", "m-gap"], ["เซนเซอร์หน้าเพลา", "m-ahead"], ["ระยะล้อ", "m-track"], ["ล้อ", "m-wheel"]]),
+      group("สนาม (มม.)", [["เส้นหลัก", "f-line"], ["ก้างปลากว้าง", "f-cross"], ["ก้างปลายาว", "f-crosslen"], ["เส้น1-2", "f-d12"], ["เส้น2-3", "f-d23"]]),
+      group("กำลังเริ่มขยับ", [["ตรง", "s-1"], ["ล้อเดียว", "s-2"], ["หมุน", "s-3"]]),
+      group("วิ่งแล้ววัด (มม.)", [["28A", "d-28a"], ["28B", "d-28b"], ["36A", "d-36a"], ["36B", "d-36b"]]),
+      group("วิ่งถึงเส้นแล้วหยุด (มม.)", [["หน้ารถถึงล้อ", "st-front"], ["A", "st-36"], ["B", "st-50"]]),
+      group("กติกาและสภาพ", [["เวลาจำกัด", "r-limit"], ["จำนวนรอบ", "r-tries"], ["อันดับ", "r-rank"], ["หลุดเส้น", "r-restart"], ["สนาม", "r-field"], ["บอร์ด", "r-bit"], ["แบต", "r-batt"]]),
+      val("r-note") ? "หมายเหตุ: " + val("r-note") : "",
+      val("y-code") ? "โปรแกรม Yahboom:\n" + val("y-code") : ""
+    ].filter(function (p) { return p })
+    document.getElementById("summary-text").textContent = parts.length ? parts.join("\n") : "ยังไม่มีข้อมูล"
+  }
+  function copy(text, done) {
+    try {
+      navigator.clipboard.writeText(text).then(function () { done(true) }, function () { done(false) })
+    } catch (e) { done(false) }
+  }
+  function selectNode(node) {
+    var r = document.createRange(); r.selectNodeContents(node)
+    var s = getSelection(); s.removeAllRanges(); s.addRange(r)
+  }
+  document.addEventListener("input", function () { save(); render() })
+  document.addEventListener("change", function () { save(); render() })
+  document.querySelectorAll(".copy").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.preventDefault()
+      var pre = document.getElementById(b.dataset.copy)
+      copy(pre.textContent, function (ok) {
+        var d = pre.closest("details")
+        if (!ok) { if (d) d.open = true; selectNode(pre) }
+        b.textContent = ok ? "คัดลอกแล้ว" : "เลือกไว้แล้ว กด Ctrl+C"
+        setTimeout(function () { b.textContent = "คัดลอก" }, 2000)
+      })
+    })
+  })
+  document.getElementById("copy-summary").addEventListener("click", function () {
+    var pre = document.getElementById("summary-text"), st = document.getElementById("status")
+    copy(pre.textContent, function (ok) {
+      if (!ok) selectNode(pre)
+      st.textContent = ok ? "คัดลอกแล้ว" : "เลือกข้อความไว้แล้ว กด Ctrl+C เพื่อคัดลอก"
+    })
+  })
+  var armed = false
+  document.getElementById("reset").addEventListener("click", function () {
+    var st = document.getElementById("status")
+    if (!armed) { armed = true; st.textContent = "กดอีกครั้งเพื่อยืนยันการล้างทุกช่อง"; return }
+    armed = false
+    fields.forEach(function (f) { f.value = "" })
+    save(); render(); st.textContent = "ล้างแล้ว"
+  })
+  load(); render()
+})()
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

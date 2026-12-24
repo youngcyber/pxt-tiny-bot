@@ -63,5 +63,8 @@
     "tinyBot.setLongTouchTime|block": "ตั้งเวลาแตะเส้นยาว %ms ms",
     "tinyBot.loopTime|block": "เวลาต่อรอบควบคุม (ms)",
     "tinyBot.whiteLearned|block": "เรียนรู้พื้นขาวสำเร็จ",
-    "tinyBot.setTopSpeed|block": "ตั้งความเร็วสูงสุด %mm mm/s"
+    "tinyBot.setTopSpeed|block": "ตั้งความเร็วสูงสุด %mm mm/s",
+    "tinyBot.driveCourse|block": "วิ่งทั้งสนาม: เส้นตัด %count เส้น แล้วเลี้ยวตามลำดับ %turns || แล้ววิ่งต่ออีก %after ms",
+    "tinyBot.setCoursePower|block": "ตั้งกำลังวิ่งสนาม: ช่วงโค้ง %curve ช่วงมุม %corner",
+    "tinyBot.setCourseBrake|block": "ตั้งเบรกตอนเลี้ยว: กำลัง %power นาน %ms ms"
 }

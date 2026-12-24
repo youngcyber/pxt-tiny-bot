@@ -15,11 +15,11 @@ test("start power rescales percent so 1% already moves", () => {
     assert.equal(c.percentToPwm(50, 0), 127)
 })
 
-test("without any setup the defaults are start power 22, top speed 2000 and the careful settings", () => {
+test("without any setup the defaults are start power 22, top speed 2500 and the careful settings", () => {
     const c = new Sim().core
     assert.equal(c.startPower, 22)
-    // the careful settings are made for 1000 mm/s: 20 to 24, and a turn speed of 20
-    assert.deepEqual([c.speedMin, c.speedMax, c.turnSpeed], [10, 12, 10])
+    // the careful settings are made for 1000 mm/s: 20 to 24; the turn speed is never below 10
+    assert.deepEqual([c.speedMin, Math.round(c.speedMax * 10) / 10, c.turnSpeed], [8, 9.6, 10])
 })
 
 test("drive writes the Tiny:bit motor register", () => {

@@ -1,5 +1,5 @@
-// Line following with the Tiny:bit's two digital sensors, which are about
-// 25 mm apart: an 18 mm line fits between them.
+// Line following with the Tiny:bit's two digital sensors, which are 30 mm
+// apart: an 18 mm line fits between them.
 // Convention: side +1 = left, -1 = right.
 //
 // Centre mode keeps the line between the sensors: a sensor that touches the
@@ -10,7 +10,7 @@
 // robot keeps turning until it finds the line again.
 //
 // Edge mode keeps one sensor on its edge of the line. The other, free sensor
-// then stays about 7 mm clear of the line: when it turns black for longer
+// then stays about 12 mm clear of the line: when it turns black for longer
 // than a thin cross line takes, there is a branch on its side. Edge mode
 // needs a line without gaps.
 
@@ -561,6 +561,125 @@ namespace tinyCore {
         lastNavOk = ok
         if (ok) addDot()
         return ok
+    }
+
+    // ---- course: one rule for a whole track ----
+    //
+    // For a robot that cannot drive slowly. The Tiny:bit's geared motors only
+    // start at about 22% power and then already do 150 mm/s, and they take
+    // 0.1 s to answer. So this mode never asks for a slow or a fine movement:
+    // a wheel is driven, cut, or braked for a moment.
+    //
+    // The line stays between the sensors. A sensor that sees black owns the
+    // turn: the robot turns to that side until that sensor is white again.
+    // - Among the curves and cross lines (zone 1), both sensors black is a
+    //   cross line: drive straight on.
+    // - Among the corners (zone 2) there are no cross lines. The sensor that
+    //   saw black first keeps the turn while the other one sweeps over the
+    //   old line, so a corner and a T-junction are turned the same way.
+    // A touch of the line lasts well under 0.1 s; a corner keeps one sensor
+    // on black for 0.3 s and more. That is how the turns are counted.
+
+    /** Power among the curves and cross lines, and among the corners. */
+    export let courseCurve = 5
+    export let courseCorner = 3
+    /** The inner wheel is braked with this power for this long when a turn begins. */
+    export let courseBrake = 10
+    export let courseBrakeMs = 35
+
+    export function setCoursePower(curve: number, corner: number) {
+        courseCurve = clamp(curve, 1, 100)
+        courseCorner = clamp(corner, 1, 100)
+    }
+    export function setCourseBrake(power: number, ms: number) {
+        courseBrake = clamp(power, 0, 100)
+        courseBrakeMs = clamp(ms, 0, 500)
+    }
+
+    /**
+     * Drive a track that begins with curves and `crossLines` thin lines across
+     * it, and goes on with the corners in `turns` (+1 left, -1 right), then
+     * stop. With afterMs = 0 the robot runs on after the last turn for as
+     * long as three cross lines are apart (or 3 s without cross lines).
+     * Without turns it stops at the last cross line.
+     * Returns true when every cross line or turn asked for was counted.
+     */
+    export function course(crossLines: number, turns: number[], afterMs: number, timeoutMs: number): boolean {
+        const token = beginNav()
+        if (token == 0) {
+            lastNavOk = false
+            return false
+        }
+        const t0 = input.runningTime()
+        // 0 = no sensor on black, 1 = the left one owns the turn, -1 = the right one, 2 = cross line
+        let own = 0
+        let since = t0
+        let both = t0
+        let zone = crossLines > 0 ? 1 : 2
+        let crosses = 0
+        let lastCross = t0
+        // time from one cross line to the next: the robot's own measure of its speed
+        let gap = 0
+        let done = 0
+        let stopAt = 0
+        while (alive(token, t0, timeoutMs)) {
+            sample()
+            const now = input.runningTime()
+            if (stopAt > 0 && now >= stopAt) break
+            const l = onLeft
+            const r = onRight
+            const before = own
+            let ev = 0
+            if (!l && !r) own = 0
+            else if (l && r) {
+                if (zone == 1) own = 2
+                // both at once among the corners: the side line of the next turn
+                else if (own == 0) own = done < turns.length ? turns[done] : 2
+                both = now
+            } else if (own == 2) {
+                // The tail of a cross line is short. Longer: the sensor is on the main line.
+                if (now - both > 40) own = l ? 1 : -1
+            } else if (own == 0) own = l ? 1 : -1
+            else if (own == 1 && !l) own = -1
+            else if (own == -1 && !r) own = 1
+            if (own != before) {
+                const long = gap > 0 ? clamp(gap / 4, 200, 400) : 250
+                if (zone == 2 && (before == 1 || before == -1) && now - since >= long) {
+                    done++
+                    ev = 4
+                    addDot()
+                    // A turn counted by mistake must not stop the robot early:
+                    // the time to the stop starts again with every turn.
+                    if (done >= turns.length) stopAt = now + (afterMs > 0 ? afterMs : gap > 0 ? 3 * gap : 3000)
+                }
+                since = now
+                if (own == 2 && zone == 1) {
+                    if (crosses > 0) gap = gap > 0 ? Math.min(gap, now - lastCross) : now - lastCross
+                    crosses++
+                    lastCross = now
+                    ev = 1
+                    addDot()
+                }
+            }
+            // no corners asked for: the last cross line is the end
+            if (turns.length == 0 && crossLines > 0 && crosses >= crossLines) break
+            // The corners begin after the last cross line. A cross line that was
+            // missed must not keep the robot waiting for it.
+            if (zone == 1 && (crosses >= crossLines || crosses > 0 && now - lastCross > 1.5 * (gap > 0 ? gap : 2000))) {
+                zone = 2
+            }
+            const power = zone == 1 ? courseCurve : courseCorner
+            let outer = power
+            // A turn that lasts this long has stalled: push harder.
+            if (own != 0 && own != 2 && now - since > 1200) outer = Math.min(power + 24, power + 4 * Math.floor((now - since - 900) / 300))
+            const inner = now - since < courseBrakeMs ? -courseBrake : 0
+            if (own == 1) writeDrive(inner, outer, intervalMs)
+            else if (own == -1) writeDrive(outer, inner, intervalMs)
+            else writeDrive(power, power, intervalMs)
+            if (signals) signal(ev, now)
+            waitTick()
+        }
+        return finish(token, done >= turns.length && (turns.length > 0 || crosses >= crossLines))
     }
 
     /** After a movement made of several parts: stop unless something else drives. */

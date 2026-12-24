@@ -33,7 +33,7 @@ namespace tinyBot {
     /**
      * The robot's speed at full power, measured with example 02. The
      * ready-made settings then run at the speeds they were made for.
-     * @param mm speed at 100 in millimetres per second, eg: 2000
+     * @param mm speed at 100 in millimetres per second, eg: 2500
      */
     //% blockId=tinybot_set_top_speed block="set top speed %mm mm/s"
     //% mm.min=300 mm.max=3000
@@ -200,9 +200,9 @@ namespace tinyBot {
 
     // The ready-made speeds were found for a robot that does 1000 mm/s at
     // full power. For another robot they are scaled to give the same mm/s.
-    // Until "set top speed" is used, the robot is taken to do 2000 mm/s: a
+    // Until "set top speed" is used, the robot is taken to do 2500 mm/s: a
     // guess for a Tiny:bit, whose real speed has not been measured.
-    let scale = 0.5
+    let scale = 0.4
     let current = -1
 
     function apply(pulse: number, hold: number, gain: number, outer: number, inner: number,
@@ -228,7 +228,7 @@ namespace tinyBot {
 
     /**
      * Follow the line for a time. The line stays between the two sensors.
-     * @param ms time in milliseconds, eg: 2000
+     * @param ms time in milliseconds, eg: 2500
      */
     //% blockId=tinybot_follow_for block="follow line for %ms ms"
     //% group="Line Following" weight=90
@@ -240,7 +240,7 @@ namespace tinyBot {
     /**
      * Follow the line until thin lines across it have been passed.
      * @param count number of cross lines, eg: 1
-     * @param timeout give up after this many milliseconds, eg: 20000
+     * @param timeout give up after this many milliseconds, eg: 25000
      */
     //% blockId=tinybot_follow_cross block="follow line past %count cross line(s) || give up after %timeout ms"
     //% count.min=1 count.max=20
@@ -287,6 +287,57 @@ namespace tinyBot {
     //% group="Navigation" weight=95
     export function turnAtSideLine(turn: Turn, timeout: number = 8000): void {
         tinyCore.turnAtBranch(turn, timeout)
+    }
+
+    /**
+     * Drive a whole track with one block: curves and thin cross lines first,
+     * then corners, then stop. Write the corners in driving order, L for
+     * left and R for right. A T-junction is a corner too. Every cross line
+     * and every corner lights one dot on the screen when signals are on.
+     * @param count number of cross lines before the first corner, eg: 3
+     * @param turns the corners in order, eg: "LRLLRL"
+     * @param after run on for this long after the last corner; 0 = automatic, eg: 0
+     */
+    //% blockId=tinybot_drive_course block="drive the course: %count cross lines, then corners %turns || then run on %after ms"
+    //% count.min=0 count.max=20
+    //% expandableArgumentMode="toggle"
+    //% group="Navigation" weight=110
+    export function driveCourse(count: number, turns: string, after: number = 0): void {
+        const sides: number[] = []
+        for (let i = 0; i < turns.length; i++) {
+            const c = turns.charAt(i)
+            if (c == "L" || c == "l") sides.push(1)
+            else if (c == "R" || c == "r") sides.push(-1)
+        }
+        tinyCore.course(count, sides, after, 120000)
+    }
+
+    /**
+     * Power for "drive the course": in the curves, and among the corners.
+     * Lower is safer. 1 is the weakest power that moves the robot.
+     * @param curve power in the curves and over the cross lines, eg: 5
+     * @param corner power among the corners, eg: 3
+     */
+    //% blockId=tinybot_course_power block="set course power: curves %curve corners %corner"
+    //% curve.min=1 curve.max=100 corner.min=1 corner.max=100
+    //% group="Navigation" weight=105
+    export function setCoursePower(curve: number, corner: number): void {
+        tinyCore.setCoursePower(curve, corner)
+    }
+
+    /**
+     * For "drive the course": when a turn begins, the inner wheel is driven
+     * backwards for a moment so it stops at once. The robot runs straight on
+     * past the corners: make the time longer, in steps of 15. It swings from
+     * side to side on a straight line: make the time shorter.
+     * @param power brake power, eg: 10
+     * @param ms brake time in milliseconds, eg: 35
+     */
+    //% blockId=tinybot_course_brake block="set course brake: power %power for %ms ms"
+    //% power.min=0 power.max=100 ms.min=0 ms.max=500
+    //% group="Tuning" weight=45
+    export function setCourseBrake(power: number, ms: number): void {
+        tinyCore.setCourseBrake(power, ms)
     }
 
     /**

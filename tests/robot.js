@@ -34,17 +34,26 @@ class Robot {
     constructor(o = {}) {
         Object.assign(this, {
             track: [], x: 0, y: 0, heading: 0, us: 1000,
-            // Tiny:bit, measured from Yahboom's photos: sensors 25 mm apart and
-            // 40 mm ahead of the axle, wheels 86 mm apart.
+            // A plain robot for the logic tests. The real Tiny:bit, as measured,
+            // is in measured.js.
             wheelBase: 86, ahead: 40, offset: 12.5, spot: 3,
             // Motors: top speed at 100%, friction as a share of full power,
             // time constants for speeding up and for coasting.
             topSpeed: 1000, friction: 0.12, tauMs: 70, coastMs: 110, gain: [1, 1],
+            // Stiction: the share of full power that a robot at rest needs before
+            // it starts, for [both wheels the same way, one wheel alone, the wheels
+            // in opposite ways]. Once it rolls, only "friction" holds it back.
+            stick: [0, 0, 0],
+            // With drag, friction is a constant force against the motion, as in a
+            // real gear motor: power below "friction" then slows the robot down
+            // faster than it coasts, and tauMs is used both ways. A robot at rest
+            // hesitates: it starts once (power - stick) x seconds reaches startLag.
+            drag: false, startLag: 0,
             // Comparators: the share of the spot on black that switches the output.
             switchAt: [0.5, 0.5], hysteresis: 0.06, blackLevel: 1,
             tickMs: 4, limitMs: 120000, held: "",
         }, o)
-        this.v = [0, 0]; this.cmd = [0, 0]; this.rgb = [0, 0, 0]; this.out = [false, false]
+        this.v = [0, 0]; this.urge = [0, 0]; this.cmd = [0, 0]; this.rgb = [0, 0, 0]; this.out = [false, false]
         this.writes = 0; this.later = []; this.path = []; this.raw = null; this.tones = []
         const self = this
         const ctx = {
@@ -123,8 +132,27 @@ class Robot {
     advance(us) {
         while (us > 0) {
             const step = Math.min(us, 500), dt = step / 1e6
+            const atRest = Math.abs(this.v[0]) < 3 && Math.abs(this.v[1]) < 3
+            if (!atRest) this.urge = [0, 0]
             for (const m of [0, 1]) {
-                const c = this.cmd[m], push = Math.max(0, Math.abs(c) - this.friction) / (1 - this.friction)
+                const c = this.cmd[m], other = this.cmd[1 - m]
+                const way = Math.abs(other) <= this.friction ? 1 : Math.sign(other) == Math.sign(c) ? 0 : 2
+                let held = atRest && Math.abs(c) < this.stick[way]
+                if (atRest && !held && this.startLag > 0) {
+                    this.urge[m] += (Math.abs(c) - this.stick[way]) * dt
+                    held = this.urge[m] < this.startLag
+                } else if (held) this.urge[m] = 0
+                if (this.drag) {
+                    const full = this.topSpeed * this.gain[m] / (1 - this.friction)
+                    const v = this.v[m], dir = Math.abs(v) >= 3 ? Math.sign(v) : Math.sign(c)
+                    let next = held ? 0 : v + (full * (c - dir * this.friction) - v) * Math.min(1, dt * 1000 / this.tauMs)
+                    // friction stops the wheel; it does not push it backwards
+                    if (Math.abs(v) >= 3 && next * v < 0 && Math.abs(c) < this.stick[way]) next = 0
+                    if (Math.abs(v) < 3 && next * c < 0) next = 0
+                    this.v[m] = next
+                    continue
+                }
+                const push = held ? 0 : Math.max(0, Math.abs(c) - this.friction) / (1 - this.friction)
                 const target = Math.sign(c) * push * this.topSpeed * this.gain[m]
                 const tau = Math.abs(target) < Math.abs(this.v[m]) ? this.coastMs : this.tauMs
                 this.v[m] += (target - this.v[m]) * Math.min(1, dt * 1000 / tau)
