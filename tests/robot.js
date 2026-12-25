@@ -57,7 +57,7 @@ class Robot {
             tickMs: 4, limitMs: 120000, held: "",
         }, o)
         this.v = [0, 0]; this.urge = [0, 0]; this.cmd = [0, 0]; this.rgb = [0, 0, 0]; this.out = [false, false]
-        this.writes = 0; this.later = []; this.path = []; this.raw = null; this.tones = []
+        this.writes = 0; this.later = []; this.path = []; this.raw = null; this.tones = []; this.rgbLog = []
         const self = this
         const ctx = {
             console, Math,
@@ -71,8 +71,13 @@ class Robot {
                 createBuffer: n => new Uint8Array(n),
                 i2cWriteBuffer: (a, b) => self.i2c(a, b),
             },
-            led: { plot: (x, y) => self.dots.push([x, y]) },
-            music: { ringTone: f => self.tones.push([self.ms, f]) },
+            led: { plot: (x, y) => self.dots.push([x, y]), toggle: () => {} },
+            BeatFraction: { Whole: 1, Half: 2, Quarter: 4 },
+            music: {
+                ringTone: f => self.tones.push([self.ms, f]),
+                beat: fraction => 500 / fraction,
+                playTone: (f, ms) => { self.tones.push([self.ms, f]); self.pause(ms); self.tones.push([self.ms, 0]) },
+            },
             input: { runningTime: () => Math.floor(self.us / 1000), runningTimeMicros: () => Math.floor(self.us) & 0x3fffffff },
             basic: { pause: ms => self.pause(ms) },
             control: { waitMicros: u => self.advance(u), inBackground: f => self.background(f) },
@@ -127,7 +132,7 @@ class Robot {
     i2c(addr, b) {
         this.advance(100 * (b.length + 1))
         if (addr != 0x01) return
-        if (b[0] == 1 && b.length == 4) this.rgb = [b[1], b[2], b[3]]
+        if (b[0] == 1 && b.length == 4) { this.rgb = [b[1], b[2], b[3]]; this.rgbLog.push(this.rgb) }
         if (b[0] != 2 || b.length != 5) return
         this.writes++
         this.cmd = [(b[1] - b[2]) / 255, (b[3] - b[4]) / 255]

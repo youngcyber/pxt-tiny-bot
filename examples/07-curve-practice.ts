@@ -3,6 +3,7 @@
 // The robot stops at the third cross line. Three dots and a tick mean that
 // it counted all three; then the screen shows the time in seconds.
 tinyBot.setStartPower(22)
+tinyBot.setCoursePower(10, 9)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()

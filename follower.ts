@@ -222,6 +222,8 @@ namespace tinyCore {
     /** Branches are ignored for this long, while the robot settles on the edge. */
     export let settleMs = 150
     export let signals = false
+    /** Progress dots on the screen. Signals switch them on too. */
+    export let showDots = false
     export let lastNavOk = true
 
     /** -1..1, positive steers left. */
@@ -255,7 +257,8 @@ namespace tinyCore {
     export function setIntervalMs(v: number) { intervalMs = clamp(v, 2, 100) }
     export function setKeepRolling(v: boolean) { keepRolling = v }
     export function setTurnSpeed(v: number) { turnSpeed = clamp(v, 10, 100) }
-    export function setSignals(v: boolean) { signals = v }
+    export function setSignals(v: boolean) { signals = v; showDots = v }
+    export function setDots(v: boolean) { showDots = v }
     export function setBranch(branchTime: number, settle: number) {
         tracker.branchMs = clamp(branchTime, 5, 2000)
         settleMs = clamp(settle, 0, 5000)
@@ -330,16 +333,16 @@ namespace tinyCore {
         }
     }
 
-    // Progress on the screen, when signals are on: one dot for every cross
+    // Progress on the screen, when the dots are on: one dot for every cross
     // line counted and every turn made. The first dot is bottom left; they
     // fill the bottom row to the right, then the row above.
     let dots = 0
     export function clearDots() {
         dots = 0
-        if (signals) basic.clearScreen()
+        if (showDots) basic.clearScreen()
     }
     export function addDot() {
-        if (!signals) return
+        if (!showDots) return
         if (dots < 25) led.plot(dots % 5, 4 - Math.floor(dots / 5))
         dots++
     }

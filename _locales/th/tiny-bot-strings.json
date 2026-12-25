@@ -34,6 +34,7 @@
     "tinyBot.learnWhite|block": "เรียนรู้พื้นสีขาว",
     "tinyBot.setBlackReads|block": "เซนเซอร์เส้นอ่านได้ %value บนสีดำ",
     "tinyBot.setSignals|block": "ส่งสัญญาณเมื่อเจอเส้นตัด/ทางแยก %on",
+    "tinyBot.setProgressDots|block": "แสดงจุดความคืบหน้าบนจอ %on",
     "tinyBot.drive|block": "ขับ ซ้าย %left ขวา %right",
     "tinyBot.driveFor|block": "ขับ ซ้าย %left ขวา %right นาน %ms ms",
     "tinyBot.stop|block": "หยุด",

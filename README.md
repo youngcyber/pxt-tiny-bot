@@ -55,16 +55,22 @@ extension นี้จึงใช้วิธีอื่น:
 
 ```blocks
 tinyBot.setStartPower(22)
-tinyBot.setSignals(true)
+tinyBot.setCoursePower(10, 9)
+tinyBot.setProgressDots(true)
 basic.pause(500)
 tinyBot.learnWhite()
+music.playTone(880, music.beat(BeatFraction.Half))
 tinyBot.startMission(90)
 tinyBot.driveCourse(3, "LRLLRL")
 tinyBot.finishMission()
 ```
 
 กติกาให้ใช้สวิตช์เดียว โปรแกรมจึงเริ่มเองครึ่งวินาทีหลังเปิดสวิตช์ของรถ ไม่ต้องกดปุ่ม
-ไฟล์เต็ม `examples/06-competition.ts` มีปุ่ม B สำหรับหยุด และปุ่ม A สำหรับวิ่งซ้ำตอนซ้อม
+รถเรียนรู้พื้นขาว ดังปี๊บหนึ่งครั้ง แล้วออกตัว ไฟล์เต็ม `examples/06-competition.ts`
+วนเรียนรู้ซ้ำจนสำเร็จเมื่อมีเซนเซอร์อยู่บนเส้น (ไฟกลางจอกะพริบ) และมีปุ่ม B สำหรับหยุด
+ปุ่ม A สำหรับวิ่งซ้ำตอนซ้อม ระหว่างทางมีเฉพาะจุดบนจอ ไม่มีเสียงและไฟหน้า
+(`setProgressDots`) ถ้าต้องการเสียงและไฟหน้าด้วย ใช้ `setSignals(true)` แทน
+กำลัง 10 และ 9 ใน `setCoursePower` คือค่าที่จูนบนรถจริงตอนแบตเต็ม ค่าเริ่มต้นของบล็อกคือ 5 และ 3
 **ปิดสวิตช์รถก่อนดาวน์โหลดโปรแกรมทุกครั้ง** เพราะรถจะออกตัวทันทีที่โปรแกรมเริ่ม
 
 `drive the course: 3 cross lines, then corners "LRLLRL"` วิ่งทั้งสนามด้วยกฎเดียว:

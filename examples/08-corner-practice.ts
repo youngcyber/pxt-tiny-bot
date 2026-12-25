@@ -7,6 +7,7 @@
 // To start at a later corner, shorten the list: "LRL" are the last three.
 let corners = "LRLLRL"
 tinyBot.setStartPower(22)
+tinyBot.setCoursePower(10, 9)
 tinyBot.setSignals(true)
 input.onButtonPressed(Button.B, function () {
     tinyBot.emergencyStop()

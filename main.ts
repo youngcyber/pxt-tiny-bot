@@ -100,6 +100,19 @@ namespace tinyBot {
         tinyCore.setSignals(on)
     }
 
+    /**
+     * Show progress on the screen only, with no beeps and no headlights: one
+     * dot for every cross line counted and every turn made, starting bottom
+     * left. Use it instead of "signal track events".
+     * @param on true to show the dots
+     */
+    //% blockId=tinybot_set_dots block="show progress dots %on"
+    //% on.shadow=toggleOnOff on.defl=true
+    //% group="Setup" weight=74
+    export function setProgressDots(on: boolean): void {
+        tinyCore.setDots(on)
+    }
+
     // --------------------------------------------------------------- Motors
 
     /**
@@ -293,7 +306,8 @@ namespace tinyBot {
      * Drive a whole track with one block: curves and thin cross lines first,
      * then corners, then stop. Write the corners in driving order, L for
      * left and R for right. A T-junction is a corner too. Every cross line
-     * and every corner lights one dot on the screen when signals are on.
+     * and every corner lights one dot on the screen when signals or progress
+     * dots are on.
      * @param count number of cross lines before the first corner, eg: 3
      * @param turns the corners in order, eg: "LRLLRL"
      * @param after run on for this long after the last corner; 0 = automatic, eg: 0
