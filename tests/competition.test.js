@@ -23,7 +23,8 @@ function variant() {
 // tests run on the extension's own power (5 and 3): they check the driving rule.
 const ownPower = t => t.replace(/^tinyBot\.setCoursePower\(.*\)\n/m, "")
 function race(opt, presses = [], edit = t => t) {
-    const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1], limitMs: 100000, ...opt })
+    // the competition program runs on the real field: no cross lines, no gap
+    const r = new Robot({ track: field.realTrack, x: field.start[0], y: field.start[1], limitMs: 100000, ...opt })
     // no button: the rules allow one switch only, so the program starts the robot itself
     r.example("06-competition.ts", [...presses], edit)
     return { r, ...field.judge(r.path, 100) }
@@ -44,8 +45,8 @@ test("the measured robot finishes the competition track with full points", () =>
     assert.equal(res.score, 100)
     assert.ok(res.finished)
     assert.ok(res.r.stopped)
-    // one dot for each of the 3 cross lines and 6 corners: the bottom row, then 4 in the row above
-    assert.deepEqual(res.r.dots, [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [0, 3], [1, 3], [2, 3], [3, 3]])
+    // one dot for each of the 6 corners: the bottom row, then 1 in the row above
+    assert.deepEqual(res.r.dots, [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [0, 3]])
     // it stops by itself after the finish gate, before the curves
     const [fx] = field.P(485, 692), [cx] = field.P(886, 692)
     assert.ok(res.r.x > fx && res.r.x < cx, `stopped at x = ${Math.round(res.r.x)}`)
@@ -56,21 +57,21 @@ test("the robot starts by itself; A during the run changes nothing, A afterwards
     const [x0, y0] = field.start
     // after the first run a hand puts the robot back at the start; then A
     const again = r => { r.x = x0; r.y = y0; r.heading = 0; r.v = [0, 0]; r.handlers.A() }
-    const r = new Robot({ track: field.track, x: x0, y: y0, limitMs: 140000, ...measured.robot() })
+    const r = new Robot({ track: field.realTrack, x: x0, y: y0, limitMs: 140000, ...measured.robot() })
     r.at(5000, () => r.handlers.A())
     r.at(60000, () => again(r))
     r.example("06-competition.ts")
     const first = r.path.filter(p => p[2] < 60000), second = r.path.filter(p => p[2] >= 60000)
     assert.equal(field.judge(first, 100).score, 100)
     assert.equal(field.judge(second, 100).score, 100)
-    assert.equal(r.dots.length, 9)
+    assert.equal(r.dots.length, 6)
     assert.ok(r.stopped)
 })
 
 test("with a sensor on the line the robot waits, and starts with a beep once it is moved", () => {
     for (const side of [-1, 1]) {
         // 8 mm to one side: that sensor stands on the line, so the white floor cannot be learned
-        const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1] + side * 8, limitMs: 110000, ...measured.robot() })
+        const r = new Robot({ track: field.realTrack, x: field.start[0], y: field.start[1] + side * 8, limitMs: 110000, ...measured.robot() })
         // after 5 seconds a hand moves the robot over the line
         r.at(5000, () => { r.y = field.start[1] })
         r.example("06-competition.ts")
@@ -89,7 +90,7 @@ test("with a sensor on the line the robot waits, and starts with a beep once it 
 test("on the way only the screen dots show: no beeps and no headlights", () => {
     const res = race(measured.robot())
     assert.equal(res.score, 100)
-    assert.equal(res.r.dots.length, 9)
+    assert.equal(res.r.dots.length, 6)
     // the only sound is the ready beep before the start
     assert.deepEqual(res.r.tones.map(t => t[1]), [880, 0])
     assert.ok(res.r.tones[1][0] < 1000)
@@ -97,7 +98,7 @@ test("on the way only the screen dots show: no beeps and no headlights", () => {
 })
 
 test("the ready beep comes before the robot moves", () => {
-    const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1], limitMs: 5000, ...measured.robot() })
+    const r = new Robot({ track: field.realTrack, x: field.start[0], y: field.start[1], limitMs: 5000, ...measured.robot() })
     r.example("06-competition.ts")
     const beep = r.tones.find(t => t[1] == 880)
     assert.ok(beep && beep[0] >= 500 && beep[0] < 700, `beep at ${beep && beep[0]} ms`)
@@ -106,7 +107,7 @@ test("the ready beep comes before the robot moves", () => {
 })
 
 test("B stops the robot at once", () => {
-    const r = new Robot({ track: field.track, x: field.start[0], y: field.start[1], limitMs: 20000, ...measured.robot() })
+    const r = new Robot({ track: field.realTrack, x: field.start[0], y: field.start[1], limitMs: 20000, ...measured.robot() })
     r.at(4000, () => r.handlers.B())
     r.example("06-competition.ts")
     assert.ok(r.stopped)

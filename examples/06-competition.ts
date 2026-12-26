@@ -8,15 +8,17 @@
 // Switch the robot off before you download a program: it drives as soon as
 // the program starts.
 //
-// Track: S-curves, three thin cross lines, a dashed line, then six corners:
-// left, right, left, left (the T-junction), right, left. Then the finish.
-// The screen shows one dot for every cross line and every corner: 9 dots.
+// Track: S-curves, then six corners: left, right, left, left (the
+// T-junction), right, left. Then the finish. The real competition field has
+// no cross lines and no gap in the line, so the block counts 0 cross lines.
+// The screen shows one dot for every corner: 6 dots.
 // There are no beeps and no headlights on the way, only the dots. For those,
 // use "signal track events" in place of "show progress dots".
 //
 // 22 is the weakest power that moves this robot. Change it to the number
-// found with example 01. Course power 10 in the curves and 9 in the corners
-// was tuned on the real robot with a full battery.
+// found with example 01. Course power 10 and 9 was tuned on the real robot
+// with a full battery. Without cross lines the whole track runs on the
+// second number.
 function run() {
     if (running) {
         return
@@ -40,7 +42,7 @@ function run() {
     // Ready
     music.playTone(880, music.beat(BeatFraction.Half))
     tinyBot.startMission(90)
-    tinyBot.driveCourse(3, "LRLLRL")
+    tinyBot.driveCourse(0, "LRLLRL")
     tinyBot.finishMission()
     running = false
 }

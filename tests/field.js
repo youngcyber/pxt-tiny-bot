@@ -22,6 +22,9 @@ const track = [
     L(203, 402, 305 + half, 402),
     L(305, 402, 305, 692 + half),
 ]
+// The real competition field turned out to have no cross lines and no gap in
+// the line: the same course with one solid line where the dashes were.
+const realTrack = [...track.filter((_, i) => i < 3 || i > 7), L(379 - half, 112, 486, 112)]
 // Gates in driving order: each is a segment the robot's axle must cross.
 const gate = (x1, y1, x2, y2) => [P(x1, y1), P(x2, y2)]
 const checkpoints = [
@@ -48,4 +51,4 @@ function judge(path, releasedMs) {
     }
     return { score, passed: Math.min(next, 6), finished: next == 7, seconds }
 }
-module.exports = { track, start, judge, P }
+module.exports = { track, realTrack, start, judge, P }
