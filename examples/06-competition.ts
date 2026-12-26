@@ -15,10 +15,16 @@
 // There are no beeps and no headlights on the way, only the dots. For those,
 // use "signal track events" in place of "show progress dots".
 //
+// Speed. Without cross lines nothing on the track tells the robot where the
+// curves end, so a clock does ("set course start"): the robot drives with
+// power 14 for the first 10000 milliseconds, then with the corner power 9.
+// - 10000: time from the beep until the robot is half way along the long
+//   straight after the S-curves. Measure it with a stopwatch.
+// - 14: the start straight and the S-curves.
+// - 9, the second number of "set course power": the corners. Tuned on the
+//   real robot. The first number is for tracks with cross lines.
 // 22 is the weakest power that moves this robot. Change it to the number
-// found with example 01. Course power 10 and 9 was tuned on the real robot
-// with a full battery. Without cross lines the whole track runs on the
-// second number.
+// found with example 01.
 function run() {
     if (running) {
         return
@@ -55,5 +61,6 @@ input.onButtonPressed(Button.B, function () {
 let running = false
 tinyBot.setStartPower(22)
 tinyBot.setCoursePower(10, 9)
+tinyBot.setCourseStart(14, 10000)
 tinyBot.setProgressDots(true)
 run()

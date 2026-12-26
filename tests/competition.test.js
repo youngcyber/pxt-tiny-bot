@@ -18,10 +18,11 @@ function variant() {
         blackLevel: rnd(0, 1) < 0.5 ? 0 : 1,
     }
 }
-// The examples carry the course power tuned on the real robot (10 and 9). The
-// modelled robots are livelier than the real one at low power, so the many-robot
-// tests run on the extension's own power (5 and 3): they check the driving rule.
-const ownPower = t => t.replace(/^tinyBot\.setCoursePower\(.*\)\n/m, "")
+// The example carries the power chosen for the real robot (14, then 9 in the
+// corners). The modelled robots are livelier than the real one at low power, so
+// the many-robot tests run on the extension's own corner power (3): they check
+// the driving rule.
+const ownPower = t => t.replace(/^tinyBot\.setCoursePower\(.*\)\n/m, "").replace(/^tinyBot\.setCourseStart\(.*\)\n/m, "")
 function race(opt, presses = [], edit = t => t) {
     // the competition program runs on the real field: no cross lines, no gap
     const r = new Robot({ track: field.realTrack, x: field.start[0], y: field.start[1], limitMs: 100000, ...opt })
@@ -95,6 +96,47 @@ test("on the way only the screen dots show: no beeps and no headlights", () => {
     assert.deepEqual(res.r.tones.map(t => t[1]), [880, 0])
     assert.ok(res.r.tones[1][0] < 1000)
     assert.deepEqual(res.r.rgbLog.filter(c => c.some(v => v > 0)), [], "the headlights came on")
+})
+
+// distance driven up to a time, in mm
+const driven = (r, ms) => {
+    const p = r.path.filter(q => q[2] <= ms)
+    let d = 0
+    for (let i = 1; i < p.length; i++) d += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])
+    return d
+}
+const noFastStart = t => t.replace(/^tinyBot\.setCourseStart\(.*\)\n/m, "")
+
+test("the robot drives fast first and slows down for the corners after the set time", () => {
+    const run = edit => {
+        const r = new Robot({ track: field.realTrack, x: field.start[0], y: field.start[1], limitMs: 100000, ...measured.robot() })
+        r.example("06-competition.ts", [], edit)
+        assert.equal(field.judge(r.path, 100).score, 100)
+        assert.equal(r.dots.length, 6)
+        return r
+    }
+    const fast = run(t => t), slow = run(noFastStart)
+    // in the first 9 seconds the fast start covers more ground
+    assert.ok(driven(fast, 9000) > driven(slow, 9000) * 1.05, `fast ${Math.round(driven(fast, 9000))} mm, slow ${Math.round(driven(slow, 9000))} mm after 9 s`)
+    // after the set time (10 s from the start of the block) both drive with the corner power
+    const late = r => driven(r, 14000) - driven(r, 12000)
+    assert.ok(Math.abs(late(fast) - late(slow)) < late(slow) * 0.25, `12 to 14 s: fast ${Math.round(late(fast))} mm, slow ${Math.round(late(slow))} mm`)
+    console.log(`after 9 s: ${Math.round(driven(fast, 9000))} mm with the fast start, ${Math.round(driven(slow, 9000))} mm without`)
+})
+
+test("the fast start is used only on a track without cross lines", () => {
+    const go = (track, count) => {
+        const r = new Robot({ track, x: field.start[0], y: field.start[1], limitMs: 3000, ...measured.robot() })
+        r.bot.setStartPower(22)
+        r.bot.setCourseStart(60, 60000)
+        r.bot.learnWhite()
+        r.at(1500, () => { r.reached = r.x - field.start[0] })
+        try { r.bot.driveCourse(count, "LRLLRL") } catch (e) { if (!/time limit/.test(e.message)) throw e }
+        return r.reached
+    }
+    const withLines = go(field.track, 3), without = go(field.realTrack, 0)
+    assert.ok(withLines > 50, `it drove ${Math.round(withLines)} mm in 1.5 s`)
+    assert.ok(without > withLines * 1.5, `without cross lines ${Math.round(without)} mm, with ${Math.round(withLines)} mm in 1.5 s`)
 })
 
 test("the ready beep comes before the robot moves", () => {

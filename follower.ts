@@ -586,6 +586,12 @@ namespace tinyCore {
     /** Power among the curves and cross lines, and among the corners. */
     export let courseCurve = 5
     export let courseCorner = 3
+    /**
+     * A track without cross lines has nothing that marks the end of the curves,
+     * so a clock does: this power for the first courseStartMs. 0 ms = not used.
+     */
+    export let courseStart = 0
+    export let courseStartMs = 0
     /** The inner wheel is braked with this power for this long when a turn begins. */
     export let courseBrake = 10
     export let courseBrakeMs = 35
@@ -597,6 +603,10 @@ namespace tinyCore {
     export function setCourseBrake(power: number, ms: number) {
         courseBrake = clamp(power, 0, 100)
         courseBrakeMs = clamp(ms, 0, 500)
+    }
+    export function setCourseStart(power: number, ms: number) {
+        courseStart = clamp(power, 1, 100)
+        courseStartMs = clamp(ms, 0, 600000)
     }
 
     /**
@@ -671,7 +681,8 @@ namespace tinyCore {
             if (zone == 1 && (crosses >= crossLines || crosses > 0 && now - lastCross > 1.5 * (gap > 0 ? gap : 2000))) {
                 zone = 2
             }
-            const power = zone == 1 ? courseCurve : courseCorner
+            const early = crossLines == 0 && now - t0 < courseStartMs
+            const power = zone == 1 ? courseCurve : early ? courseStart : courseCorner
             let outer = power
             // A turn that lasts this long has stalled: push harder.
             if (own != 0 && own != 2 && now - since > 1200) outer = Math.min(power + 24, power + 4 * Math.floor((now - since - 900) / 300))

@@ -355,6 +355,21 @@ namespace tinyBot {
     }
 
     /**
+     * For "drive the course" with 0 cross lines: nothing on such a track marks
+     * the end of the curves, so a clock does. The robot drives the first part
+     * with this power, then goes on with the corner power. Time it from the
+     * start to half way along the straight before the first corner.
+     * @param power power for the first part, eg: 14
+     * @param ms how long the first part lasts in milliseconds, eg: 10000
+     */
+    //% blockId=tinybot_course_start block="set course start: power %power for the first %ms ms"
+    //% power.min=1 power.max=100 ms.min=0 ms.max=60000
+    //% group="Tuning" weight=44
+    export function setCourseStart(power: number, ms: number): void {
+        tinyCore.setCourseStart(power, ms)
+    }
+
+    /**
      * Spin on the spot until the sensor on that side finds a line.
      * @param turn the side to turn to
      */
